@@ -45,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.core.text.HtmlCompat
+import coil.compose.AsyncImage
 import com.example.andoridnewsapp.data.local.entry.Product
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -118,7 +120,7 @@ fun ShoppingSearchScreen(
                         ) {
                             items(
                                 items = items,
-                                key = { item -> item.link ?: item.title } // 고유 키 사용
+                                key = { item -> item.link } // 고유 키 사용
                             ) { searchedItem ->
                                 SearcedItem(article = searchedItem)
                             }
@@ -283,22 +285,21 @@ fun SearcedItem(article: Product) { // ItemsDto는 API 응답의 개별 기사 �
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(4.dp))
-//            val description = HtmlCompat.fromHtml(article.description, HtmlCompat.FROM_HTML_MODE_COMPACT).toString()
-//            Text(
-//                text = description,
-//                style = MaterialTheme.typography.bodyMedium,
-//                maxLines = 3,
-//                overflow = TextOverflow.Ellipsis,
-//                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-//            )
-//            Spacer(modifier = Modifier.height(8.dp))
-//            Text(
-//                // 날짜 형식을 변경하고 싶다면 여기서 처리 (예: API 응답의 pubDate를 파싱하여 보기 좋게)
-//                text = article.pubDate,
-//                style = MaterialTheme.typography.labelSmall,
-//                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-//            )
+            Spacer(modifier = Modifier.height(8.dp))
+            AsyncImage(
+                model = article.image,
+                contentDescription = title, // 접근성을 위해 contentDescription 설정
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp),
+                contentScale = ContentScale.Crop
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "최저가: ${article.lprice}원",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

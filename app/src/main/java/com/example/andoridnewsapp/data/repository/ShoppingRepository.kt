@@ -62,7 +62,8 @@ class ShoppingRepository(
         // 캐시가 있는지 확인
         val cache = shoppingCacheDao.findByKeyword(cacheKey, System.currentTimeMillis())
         // 캐시 존재 시 저장된 캐시 결과 반환
-        if (cache != null && cache.isValid) {
+        if (cache != null && cache.isValid && cache.searchKeyword.split("_")[2].toInt() >= queryList.display) {
+            println("파서 결과 : ${parseApiResponse(cache.apiResponse)}")
             return parseApiResponse(cache.apiResponse)
         }
         Log.d("ShoppingRepository", "캐시 없음 ㅇㅇ")
