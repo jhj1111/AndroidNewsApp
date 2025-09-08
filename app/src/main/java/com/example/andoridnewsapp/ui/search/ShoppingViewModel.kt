@@ -1,0 +1,40 @@
+package com.example.andoridnewsapp.ui.search
+
+import android.app.Application
+import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.andoridnewsapp.data.local.ShoppingDatabase
+import com.example.andoridnewsapp.data.remote.NaverRetrofit
+import com.example.andoridnewsapp.data.repository.SearchResult
+import com.example.andoridnewsapp.data.repository.ShoppingRepository
+import com.example.andoridnewsapp.data.repository.articleQueryList
+import kotlinx.coroutines.launch
+
+class ShoppingViewModel(application: Application) : AndroidViewModel(application) {
+    // 1. 데이터베이스 인스턴스 및 DAO 가져오기
+    private val database = ShoppingDatabase.getInstance(application)
+    private val productDao = database.productDao()
+    private val shoppingCacheDao = database.shoppingCacheDao() // ShoppingDatabase에 shoppingCacheDao()가 정의되어 있어야 합니다.
+    // 2. Repository에 필요한 의존성(API, DAO)을 전달하여 초기화
+    private val shoppingRepository = ShoppingRepository(
+        apiService = NaverRetrofit.api,
+        shoppingCacheDao = shoppingCacheDao,
+        productDao = productDao
+    )
+
+    var articleList = mutableStateOf<SearchResult>(SearchResult(0, 0, 0, false, emptyList(), "", ""))
+        private set
+
+    fun fetchArticles(query: String, display: Int, start: Int, sort: String, default: String = "네이버") {
+        viewModelScope.launch {
+            try {
+                val articleQueryList = articleQueryList(if(query=="") default else query, display, start, sort)
+                // 3. 초기화된 repository의 함수 사용
+                articleList.value = shoppingRepository.getArticles(articleQueryList)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+}
