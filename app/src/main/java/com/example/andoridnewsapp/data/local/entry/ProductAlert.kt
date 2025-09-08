@@ -29,7 +29,7 @@ data class ProductAlert(
     val alertId: Int = 0,
 
     @ColumnInfo(name = "user_id", index = true)
-    val userId: Int,
+    val userId: String,
 
     @ColumnInfo(name = "product_id", index = true)
     val productId: Int,

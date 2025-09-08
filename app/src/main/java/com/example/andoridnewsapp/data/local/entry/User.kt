@@ -14,9 +14,9 @@ import java.util.Date
     ]
 )
 data class User(
-    @PrimaryKey(autoGenerate = true)
+    @PrimaryKey()
     @ColumnInfo(name = "user_id")
-    val userId: Int = 0,
+    val userId: String,
 
     @ColumnInfo(name = "email")
     val email: String,

@@ -21,7 +21,7 @@ import com.example.andoridnewsapp.data.local.entry.UserPreferences
 import com.example.andoridnewsapp.data.local.entry.Wishlist
 
 @Database(
-    entities = [Product::class, ShoppingCache::class, Category::class, PriceHistory::class, ProductAlert::class, ProductCategory::class, ProductType::class, SearchHistory::class, User::class, UserPreferences::class, Wishlist::class],
+    entities = [Product::class, ShoppingCache::class, Category::class, PriceHistory::class, ProductAlert::class, ProductCategory::class, ProductType::class],
     version = 1,
     exportSchema = false
 )

@@ -5,9 +5,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andoridnewsapp.BuildConfig
 import com.example.andoridnewsapp.data.local.ShoppingDatabase
 import com.example.andoridnewsapp.data.local.dao.ProductDao
-import com.example.andoridnewsapp.data.local.dao.ProductViewModel
 import com.example.andoridnewsapp.data.local.dao.ShoppingCacheDao
-import com.example.andoridnewsapp.data.local.dao.ShoppingCacheViewModel
 import com.example.andoridnewsapp.data.local.entry.Product
 import com.example.andoridnewsapp.data.local.entry.ShoppingCache
 import com.example.andoridnewsapp.data.remote.NaverRetrofit

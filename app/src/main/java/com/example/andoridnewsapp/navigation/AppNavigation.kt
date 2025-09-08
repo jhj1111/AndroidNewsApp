@@ -8,7 +8,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.andoridnewsapp.ARTICLE_SEARCH_ROUTE
 import com.example.andoridnewsapp.HOME
+import com.example.andoridnewsapp.LOGIN_SCREEN_ROOT
 import com.example.andoridnewsapp.ui.home.HomeScreen
+import com.example.andoridnewsapp.ui.login.LogInScreen
 import com.example.andoridnewsapp.ui.search.ShoppingViewModel
 import com.example.andoridnewsapp.ui.search.ShoppingSearchScreen
 
@@ -38,5 +40,11 @@ fun AppNavigation(
             )
         }
 
+        composable(route = LOGIN_SCREEN_ROOT) {
+            LogInScreen(
+                userViewModel = viewModel(),
+                navController = navController,
+            )
+        }
     }
 }

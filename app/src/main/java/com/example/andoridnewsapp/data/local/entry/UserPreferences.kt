@@ -33,7 +33,7 @@ data class UserPreferences(
     val preferenceId: Int = 0,
 
     @ColumnInfo(name = "user_id", index = true)
-    val userId: Int,
+    val userId: String,
 
     @ColumnInfo(name = "category_id", index = true)
     val categoryId: Int,
