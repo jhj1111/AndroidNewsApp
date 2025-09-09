@@ -1,4 +1,4 @@
-package com.example.andoridnewsapp.ui.login
+package com.example.andoridnewsapp.ui.User
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel

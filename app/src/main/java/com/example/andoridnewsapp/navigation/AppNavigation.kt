@@ -11,9 +11,9 @@ import com.example.andoridnewsapp.HOME
 import com.example.andoridnewsapp.LOGIN_SCREEN_ROOT
 import com.example.andoridnewsapp.User_SignUp_ROOT
 import com.example.andoridnewsapp.ui.home.HomeScreen
-import com.example.andoridnewsapp.ui.login.LogInScreen
-import com.example.andoridnewsapp.ui.login.UserSignUpScreen
-import com.example.andoridnewsapp.ui.login.UserViewModel
+import com.example.andoridnewsapp.ui.User.LogInScreen
+import com.example.andoridnewsapp.ui.User.UserSignUpScreen
+import com.example.andoridnewsapp.ui.User.UserViewModel
 import com.example.andoridnewsapp.ui.search.ShoppingViewModel
 import com.example.andoridnewsapp.ui.search.ShoppingSearchScreen
 

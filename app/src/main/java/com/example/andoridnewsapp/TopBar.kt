@@ -19,7 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavHostController
-import com.example.andoridnewsapp.ui.login.UserViewModel
+import com.example.andoridnewsapp.ui.User.UserViewModel
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

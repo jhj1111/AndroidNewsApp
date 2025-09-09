@@ -35,8 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,7 +56,7 @@ import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.example.andoridnewsapp.TopBarNav
 import com.example.andoridnewsapp.data.local.entry.Product
-import com.example.andoridnewsapp.ui.login.UserViewModel
+import com.example.andoridnewsapp.ui.User.UserViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
