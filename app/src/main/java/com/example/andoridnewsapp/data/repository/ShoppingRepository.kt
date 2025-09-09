@@ -1,41 +1,18 @@
 package com.example.andoridnewsapp.data.repository
 
 import android.util.Log
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andoridnewsapp.BuildConfig
-import com.example.andoridnewsapp.data.local.ShoppingDatabase
 import com.example.andoridnewsapp.data.local.dao.ProductDao
+import com.example.andoridnewsapp.data.local.dao.SearchHistoryDao
 import com.example.andoridnewsapp.data.local.dao.ShoppingCacheDao
 import com.example.andoridnewsapp.data.local.entry.Product
+import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.ShoppingCache
 import com.example.andoridnewsapp.data.remote.NaverRetrofit
 import com.example.andoridnewsapp.data.remote.api.ShoppingApi
-import com.example.andoridnewsapp.ui.search.ShoppingViewModel
 import com.example.andoridnewsapp.utils.parseApiResponse
 import com.google.gson.Gson
 import java.util.Date
-
-//class ShoppingRepository(private val apiService: ShoppingApi) {
-//    suspend fun getArticles(
-//        query: String,
-//        display: Int = 10,
-//        start: Int = 1,
-//        sort: String = "sim",   // sim: 유사도순, date: 날짜순
-//        filter: String? = null,
-//        exclude: String? = null,
-//    ): ShoppingResponseDTO {
-//        return NaverRetrofit.api.getArticles(
-//            clientId = BuildConfig.NAVER_CLIENT_ID, // BuildConfig 사용
-//            clientSecret = BuildConfig.NAVER_CLIENT_SECRET, // BuildConfig 사용
-//            query = query,
-//            display = display,
-//            start = start,
-//            sort = sort,
-//            filter = filter,
-//            exclude = exclude
-//        )
-//    }
-//}
 
 data class articleQueryList(
     val query: String,
@@ -52,6 +29,7 @@ class ShoppingRepository(
     private val apiService: ShoppingApi,
     private val shoppingCacheDao: ShoppingCacheDao,
     private val productDao: ProductDao,
+    private val searchHistoryDao: SearchHistoryDao
 ) {
     companion object { private const val CACHE_EXPIRATION_MINUTES = 5 * 60 * 1000L }    // 5분
     suspend fun getArticles(queryList: articleQueryList): SearchResult {
@@ -70,7 +48,6 @@ class ShoppingRepository(
         Log.d("ShoppingRepository", "캐시 없음 ㅇㅇ")
 
         // 캐시가 없거나 만료된 경우 API 호출
-//        val response = apiService.getArticles(
         val response = NaverRetrofit.api.getArticles(
             clientId = BuildConfig.NAVER_CLIENT_ID, // BuildConfig 사용
             clientSecret = BuildConfig.NAVER_CLIENT_SECRET, // BuildConfig 사용
@@ -92,9 +69,6 @@ class ShoppingRepository(
         )
         shoppingCacheDao.insert(cacheEntity)
 
-        // 메타 정보와 상품 목록을 분리해서 처리
-        // val channel = response.rss.channel
-
         return SearchResult(
             totalCount = response.total,
             currentPage = queryList.page,
@@ -107,6 +81,18 @@ class ShoppingRepository(
             // 마지막 업데이트 시간
             lastUpdated = response.lastBuildDate,
         )
+    }
+
+    suspend fun saveSearchToHistory(userId: String, queryList: articleQueryList, searchResult: SearchResult) {
+        val searchHistory = SearchHistory(
+            userId = userId,
+            searchKeyword = queryList.query,
+            searchedAt = Date(),
+            resultCount = searchResult.totalCount,
+            searchFilters = Gson().toJson(queryList), // 필터 정보를 JSON으로 저장
+            categoryFilter = queryList.filter
+        )
+        searchHistoryDao.insert(searchHistory)
     }
 
     suspend fun saveArticles(searchResult: SearchResult) {

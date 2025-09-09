@@ -81,7 +81,7 @@ fun ShoppingSearchScreen(
 
     // 초기 데이터 로드
     LaunchedEffect(Unit) {
-        shoppingSearchViewModel.fetchArticles(searchQuery, displayCount, startPosition, sortOrder, default = "네이버")
+        shoppingSearchViewModel.fetchArticles(searchQuery, displayCount, startPosition, sortOrder, default = "네이버", currentUser?.userId)
     }
 
     Scaffold(
@@ -107,7 +107,7 @@ fun ShoppingSearchScreen(
                 sortOrder = sortOrder,
                 onSortChange = { sortOrder = it },
                 onSearch = {
-                    shoppingSearchViewModel.fetchArticles(searchQuery, displayCount, startPosition, sortOrder)
+                    shoppingSearchViewModel.fetchArticles(searchQuery, displayCount, startPosition, sortOrder, default = "네이버", currentUser?.userId)
                 }
             )
 

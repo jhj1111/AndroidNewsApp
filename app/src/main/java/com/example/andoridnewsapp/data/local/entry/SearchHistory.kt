@@ -28,7 +28,7 @@ data class SearchHistory(
     val searchId: Int = 0,
 
     @ColumnInfo(name = "user_id", index = true)
-    val userId: Int,
+    val userId: String,
 
     @ColumnInfo(name = "search_keyword")
     val searchKeyword: String,

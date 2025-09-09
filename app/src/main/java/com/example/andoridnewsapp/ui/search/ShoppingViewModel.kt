@@ -22,23 +22,33 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
     private val database = ShoppingDatabase.getInstance(application)
     private val productDao = database.productDao()
     private val wishlistDao = database.wishlistDao()
-    private val shoppingCacheDao = database.shoppingCacheDao() // ShoppingDatabase에 shoppingCacheDao()가 정의되어 있어야 합니다.
+    private val shoppingCacheDao = database.shoppingCacheDao()
+    private val searchHistoryDao = database.searchHistoryDao()
+
     // 2. Repository에 필요한 의존성(API, DAO)을 전달하여 초기화
     private val shoppingRepository = ShoppingRepository(
         apiService = NaverRetrofit.api,
         shoppingCacheDao = shoppingCacheDao,
-        productDao = productDao
+        productDao = productDao,
+        searchHistoryDao = searchHistoryDao
     )
 
     var articleList = mutableStateOf<SearchResult>(SearchResult(0, 0, 0, false, emptyList(), "", ""))
         private set
 
-    fun fetchArticles(query: String, display: Int, start: Int, sort: String, default: String = "네이버") {
+    fun fetchArticles(query: String, display: Int, start: Int, sort: String, default: String = "네이버", userId: String?) {
         viewModelScope.launch {
             try {
-                val articleQueryList = articleQueryList(if(query=="") default else query, display, start, sort)
+                val articleQuery = articleQueryList(if(query=="") default else query, display, start, sort)
                 // 3. 초기화된 repository의 함수 사용
-                articleList.value = shoppingRepository.getArticles(articleQueryList)
+                val result = shoppingRepository.getArticles(articleQuery)
+                articleList.value = result
+
+                // 검색 기록 저장
+                if (userId != null) {
+                    shoppingRepository.saveSearchToHistory(userId, articleQuery, result)
+                }
+
             } catch (e: Exception) {
                 e.printStackTrace()
             }

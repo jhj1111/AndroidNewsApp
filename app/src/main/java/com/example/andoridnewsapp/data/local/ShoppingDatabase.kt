@@ -11,6 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.andoridnewsapp.data.local.converter.DateConverter
 import com.example.andoridnewsapp.data.local.dao.ProductDao
 import com.example.andoridnewsapp.data.local.dao.ProductTypeDao
+import com.example.andoridnewsapp.data.local.dao.SearchHistoryDao
 import com.example.andoridnewsapp.data.local.dao.ShoppingCacheDao
 import com.example.andoridnewsapp.data.local.dao.UserDao
 import com.example.andoridnewsapp.data.local.dao.WishlistDao
@@ -42,7 +43,7 @@ import kotlinx.coroutines.launch
         ShoppingCache::class,
         ProductType::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(DateConverter::class)
@@ -52,6 +53,7 @@ abstract class ShoppingDatabase : RoomDatabase() {
     abstract fun wishlistDao(): WishlistDao
     abstract fun shoppingCacheDao(): ShoppingCacheDao
     abstract fun productTypeDao(): ProductTypeDao
+    abstract fun searchHistoryDao(): SearchHistoryDao
 
     companion object {
         @Volatile
