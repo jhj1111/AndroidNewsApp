@@ -1,6 +1,9 @@
 package com.example.andoridnewsapp.data.repository
 
 import android.util.Log
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import com.example.andoridnewsapp.BuildConfig
 import com.example.andoridnewsapp.data.local.dao.ProductDao
 import com.example.andoridnewsapp.data.local.dao.SearchHistoryDao
@@ -9,6 +12,7 @@ import com.example.andoridnewsapp.data.local.entry.Product
 import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.ShoppingCache
 import com.example.andoridnewsapp.data.remote.NaverRetrofit
+import com.example.andoridnewsapp.data.remote.ShoppingPagingSource
 import com.example.andoridnewsapp.data.remote.api.ShoppingApi
 import com.example.andoridnewsapp.utils.parseApiResponse
 import com.google.gson.Gson
@@ -32,7 +36,21 @@ class ShoppingRepository(
     private val productDao: ProductDao,
     private val searchHistoryDao: SearchHistoryDao
 ) {
-    companion object { private const val CACHE_EXPIRATION_MINUTES = 5 * 60 * 1000L }    // 5분
+    companion object {
+        private const val CACHE_EXPIRATION_MINUTES = 5 * 60 * 1000L    // 5분
+        private const val NETWORK_PAGE_SIZE = 20
+    }
+
+    fun getShoppingPagingStream(query: String, sort: String): Flow<PagingData<Product>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = NETWORK_PAGE_SIZE,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { ShoppingPagingSource(apiService, query, sort) }
+        ).flow
+    }
+
     suspend fun getArticles(queryList: articleQueryList): SearchResult {
         // 만료된 캐시 삭제
         shoppingCacheDao.deleteExpiredCashes(System.currentTimeMillis())

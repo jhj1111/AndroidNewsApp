@@ -89,8 +89,12 @@ dependencies {
     // Room 컴파일러
     ksp("androidx.room:room-compiler:${nav_version}")
 
+    // Paging 3
+    implementation("androidx.paging:paging-runtime-ktx:3.3.0")
+    implementation("androidx.paging:paging-compose:3.3.0")
+
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.11.0")  // Gson 컨버터 추가
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")  //Gson 컨버터 추가
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.0")
     implementation("androidx.activity:activity-compose:1.9.0")
     implementation("androidx.compose.ui:ui:1.6.8")
