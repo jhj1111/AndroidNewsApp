@@ -65,10 +65,7 @@ fun SearchInputScreen(
         currentUser?.let { shoppingViewModel.getRecentSearches(it.userId) } ?: emptyFlow()
     }.collectAsState(initial = emptyList())
 
-//    val relatedSearches by remember(currentUser, searchQuery) {
-//        currentUser?.let { shoppingViewModel.getRecentSearches(it.userId) } ?: emptyFlow()
-//            .filter { it.contains(searchQuery, ignoreCase = true) } }
-//    }
+    val relatedSearches = recentSearches.filter { it.searchKeyword.contains(searchQuery) }
 
     fun performSearch() {
         if (searchQuery.isNotBlank()) {
@@ -172,6 +169,25 @@ fun SearchInputScreen(
                             DividerDefaults.Thickness,
                             DividerDefaults.color
                         )
+                    }
+                    items(relatedSearches) { history ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    searchQuery = history.searchKeyword
+                                    performSearch()
+                                }
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.DateRange, contentDescription = "History Icon")
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(history.searchKeyword, modifier = Modifier.weight(1f))
+                            IconButton(onClick = { shoppingViewModel.deleteSearchHistory(history) }) {
+                                Icon(Icons.Default.Clear, contentDescription = "Delete History")
+                            }
+                        }
                     }
 
                 }
