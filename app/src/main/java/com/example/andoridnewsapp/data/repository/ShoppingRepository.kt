@@ -12,6 +12,7 @@ import com.example.andoridnewsapp.data.remote.NaverRetrofit
 import com.example.andoridnewsapp.data.remote.api.ShoppingApi
 import com.example.andoridnewsapp.utils.parseApiResponse
 import com.google.gson.Gson
+import kotlinx.coroutines.flow.Flow
 import java.util.Date
 
 data class articleQueryList(
@@ -81,6 +82,18 @@ class ShoppingRepository(
             // 마지막 업데이트 시간
             lastUpdated = response.lastBuildDate,
         )
+    }
+
+    fun getRecentSearches(userId: String): Flow<List<SearchHistory>> {
+        return searchHistoryDao.getRecentSearches(userId)
+    }
+
+    suspend fun deleteSearchHistory(searchHistory: SearchHistory) {
+        searchHistoryDao.delete(searchHistory)
+    }
+
+    suspend fun clearAllSearchHistory(userId: String) {
+        searchHistoryDao.clearAll(userId)
     }
 
     suspend fun saveSearchToHistory(userId: String, queryList: articleQueryList, searchResult: SearchResult) {

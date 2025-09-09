@@ -7,12 +7,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.Transaction
 import com.example.andoridnewsapp.data.local.ShoppingDatabase
 import com.example.andoridnewsapp.data.local.entry.Product
+import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.data.local.entry.Wishlist
 import com.example.andoridnewsapp.data.remote.NaverRetrofit
 import com.example.andoridnewsapp.data.repository.SearchResult
 import com.example.andoridnewsapp.data.repository.ShoppingRepository
 import com.example.andoridnewsapp.data.repository.articleQueryList
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -45,13 +47,29 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
                 articleList.value = result
 
                 // 검색 기록 저장
-                if (userId != null) {
+                if (userId != null && query.isNotBlank()) {
                     shoppingRepository.saveSearchToHistory(userId, articleQuery, result)
                 }
 
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+        }
+    }
+
+    fun getRecentSearches(userId: String): Flow<List<SearchHistory>> {
+        return shoppingRepository.getRecentSearches(userId)
+    }
+
+    fun deleteSearchHistory(searchHistory: SearchHistory) {
+        viewModelScope.launch {
+            shoppingRepository.deleteSearchHistory(searchHistory)
+        }
+    }
+
+    fun clearAllSearchHistory(userId: String) {
+        viewModelScope.launch {
+            shoppingRepository.clearAllSearchHistory(userId)
         }
     }
 

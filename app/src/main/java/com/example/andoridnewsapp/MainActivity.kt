@@ -52,10 +52,10 @@ fun MainScreen(
             label = HOME,
             icon = Icons.Filled.Home,
         ),
-        BottomNavigationItem(
-            label = ARTICLE_SEARCH_ROUTE,
-            icon = Icons.Filled.Search,
-        ),
+//        BottomNavigationItem(
+//            label = ARTICLE_SEARCH_ROUTE,
+//            icon = Icons.Filled.Search,
+//        ),
         BottomNavigationItem(
             label = USER_INFO_ROOT,
             icon = Icons.Filled.Info,
@@ -88,6 +88,7 @@ fun MainScreen(
                                     launchSingleTop = true
                                     restoreState = true
                                 }
+                                navController.navigate(item.route)
                             }
                         )
                     }

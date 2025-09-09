@@ -21,20 +21,25 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Divider
+import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -45,6 +50,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -58,10 +64,12 @@ import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.example.andoridnewsapp.TopBarNav
 import com.example.andoridnewsapp.data.local.entry.Product
+import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.data.local.entry.Wishlist
 import com.example.andoridnewsapp.ui.User.UserViewModel
 import com.example.andoridnewsapp.ui.search.ShoppingViewModel
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.produceState
 
@@ -81,10 +89,10 @@ fun ScrapScreen(
         shoppingSearchViewModel.getAllWishlist().collect { value = it }
     }
 
-    var searchQuery by remember { mutableStateOf("") } // 초기 검색어
+    var searchQuery by remember { mutableStateOf("") }
     var displayCount by remember { mutableStateOf(10) }
     var startPosition by remember { mutableStateOf(1) }
-    var sortOrder by remember { mutableStateOf("sim") } // sim: 유사도, date: 날짜
+    var sortOrder by remember { mutableStateOf("sim") }
 
     val userWishlist = remember(allWishlist, currentUser) {
         allWishlist.filter { it.userId == currentUser?.userId }
@@ -93,6 +101,12 @@ fun ScrapScreen(
     var searchedWishlist by remember { mutableStateOf<List<Wishlist>?>(null) }
 
     val displayList = searchedWishlist ?: userWishlist
+
+    val recentSearches by remember(currentUser) {
+        currentUser?.let { shoppingSearchViewModel.getRecentSearches(it.userId) } ?: emptyFlow()
+    }.collectAsState(initial = emptyList())
+
+    var isSearchFocused by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -104,9 +118,11 @@ fun ScrapScreen(
         },
         modifier = modifier
     ) { innerPadding ->
-        Column(modifier = Modifier
-            .padding(innerPadding)
-            .fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+        ) {
             SearchBarWithOptions(
                 searchQuery = searchQuery,
                 onQueryChange = {
@@ -123,20 +139,23 @@ fun ScrapScreen(
                 onSortChange = { sortOrder = it },
                 onSearch = {
                     scope.launch {
-                        if (searchQuery.isBlank()) {
-                            searchedWishlist = null
-                        } else {
-                            val results = mutableListOf<Wishlist>()
-                            userWishlist.forEach { item ->
-                                val product = shoppingSearchViewModel.getProductById(item.productId)
-                                if (product?.title?.contains(searchQuery, ignoreCase = true) == true) {
-                                    results.add(item)
-                                }
-                            }
-                            searchedWishlist = results
+                        if (searchQuery.isNotBlank()) {
+                            shoppingSearchViewModel.fetchArticles(searchQuery, displayCount, startPosition, sortOrder, userId = currentUser?.userId)
                         }
                     }
                 },
+                isFocused = isSearchFocused,
+                onFocusChange = { isSearchFocused = it },
+                recentSearches = recentSearches,
+                onDeleteHistory = { shoppingSearchViewModel.deleteSearchHistory(it) },
+                onClearAllHistory = { currentUser?.let { user -> shoppingSearchViewModel.clearAllSearchHistory(user.userId) } },
+                onHistoryClick = {
+                    searchQuery = it
+                    isSearchFocused = false
+                    scope.launch {
+                        shoppingSearchViewModel.fetchArticles(searchQuery, displayCount, startPosition, sortOrder, userId = currentUser?.userId)
+                    }
+                }
             )
 
             Box(modifier = Modifier.weight(1f)) {
@@ -174,18 +193,22 @@ fun SearchBarWithOptions(
     onQueryChange: (String) -> Unit,
     displayCount: Int,
     onDisplayChange: (Int) -> Unit,
-    startPosition: Int, // 이 파라미터는 현재 UI에서 직접 수정하지 않으므로, 필요 없다면 제거 가능
-    onStartChange: (Int) -> Unit, // 이 파라미터는 현재 UI에서 직접 수정하지 않으므로, 필요 없다면 제거 가능
+    startPosition: Int,
+    onStartChange: (Int) -> Unit,
     sortOrder: String,
     onSortChange: (String) -> Unit,
-    onSearch: () -> Unit
+    onSearch: () -> Unit,
+    isFocused: Boolean,
+    onFocusChange: (Boolean) -> Unit,
+    recentSearches: List<SearchHistory>,
+    onDeleteHistory: (SearchHistory) -> Unit,
+    onClearAllHistory: () -> Unit,
+    onHistoryClick: (String) -> Unit
 ) {
     val focusManager = LocalFocusManager.current
     var showOptions by remember { mutableStateOf(false) }
 
-    Column(
-//        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
+    Column {
         Row {
             OutlinedTextField(
                 value = searchQuery,
@@ -211,18 +234,52 @@ fun SearchBarWithOptions(
                 }),
                 singleLine = true,
                 maxLines = 1,
-//                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.onFocusChanged { onFocusChange(it.isFocused) }
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = {
-                onSearch()
-                focusManager.clearFocus()
-            },
+            Button(
+                onClick = {
+                    onSearch()
+                    focusManager.clearFocus()
+                },
                 modifier = Modifier.align(Alignment.CenterVertically)
             ) {
                 Text("Search")
             }
+        }
 
+        AnimatedVisibility(visible = isFocused && searchQuery.isEmpty() && recentSearches.isNotEmpty()) {
+            LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("최근 검색어", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+                        TextButton(onClick = onClearAllHistory) {
+                            Text("전체 삭제")
+                        }
+                    }
+                    HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
+                }
+                items(recentSearches) { history ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onHistoryClick(history.searchKeyword) }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.DateRange, contentDescription = "History Icon")
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(history.searchKeyword, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { onDeleteHistory(history) }) {
+                            Icon(Icons.Default.Clear, contentDescription = "Delete History")
+                        }
+                    }
+                }
+            }
         }
 
         AnimatedVisibility(visible = showOptions) {
@@ -243,7 +300,7 @@ fun SearchBarWithOptions(
                     OptionDropdown(
                         label = "Sort by",
                         selectedValue = sortOrder,
-                        options = listOf("sim", "date"), // sim: relevance, date: recency
+                        options = listOf("sim", "date"),
                         optionLabels = mapOf("sim" to "Relevance", "date" to "Date"),
                         onSelected = onSortChange,
                         modifier = Modifier.weight(1f)
@@ -254,7 +311,7 @@ fun SearchBarWithOptions(
                     onClick = {
                         onSearch()
                         focusManager.clearFocus()
-                        showOptions = true // Optionally hide(false) options after search
+                        showOptions = true
                     },
                     modifier = Modifier.align(Alignment.End)
                 ) {
@@ -271,7 +328,7 @@ fun <T> OptionDropdown(
     label: String,
     selectedValue: T,
     options: List<T>,
-    optionLabels: Map<T, String>? = null, // Optional map for display names
+    optionLabels: Map<T, String>? = null,
     onSelected: (T) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -289,7 +346,7 @@ fun <T> OptionDropdown(
             readOnly = true,
             label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.menuAnchor() // 필수: 메뉴를 올바르게 위치시키기 위함
+            modifier = Modifier.menuAnchor()
         )
         ExposedDropdownMenu(
             expanded = expanded,
@@ -309,9 +366,8 @@ fun <T> OptionDropdown(
     }
 }
 
-
 @Composable
-fun SearcedItem(shoppingViewModel: ShoppingViewModel, wishlist: Wishlist, currentUser: User?, onClick: (wishlist: Wishlist) -> Unit) { // ItemsDto는 API 응답의 개별 기사 항목 DTO
+fun SearcedItem(shoppingViewModel: ShoppingViewModel, wishlist: Wishlist, currentUser: User?, onClick: (wishlist: Wishlist) -> Unit) {
     val context = LocalContext.current
     val product = remember { mutableStateOf<Product?>(null) }
     LaunchedEffect(wishlist) {
@@ -329,7 +385,6 @@ fun SearcedItem(shoppingViewModel: ShoppingViewModel, wishlist: Wishlist, curren
             },
         onClick = {
             onClick(wishlist)
-
         },
         shape = MaterialTheme.shapes.medium,
         border = CardDefaults.outlinedCardBorder(),
@@ -352,7 +407,7 @@ fun SearcedItem(shoppingViewModel: ShoppingViewModel, wishlist: Wishlist, curren
             Spacer(modifier = Modifier.height(8.dp))
             AsyncImage(
                 model = product.value?.image,
-                contentDescription = title, // 접근성을 위해 contentDescription 설정
+                contentDescription = title,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(180.dp),
