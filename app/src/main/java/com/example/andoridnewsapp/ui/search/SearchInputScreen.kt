@@ -18,6 +18,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Divider
+import androidx.compose.material3.DividerDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +46,7 @@ import com.example.andoridnewsapp.SHOPPING_SEARCH_RESULT_SCREEN
 import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.ui.User.UserViewModel
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -61,6 +64,11 @@ fun SearchInputScreen(
     val recentSearches by remember(currentUser) {
         currentUser?.let { shoppingViewModel.getRecentSearches(it.userId) } ?: emptyFlow()
     }.collectAsState(initial = emptyList())
+
+//    val relatedSearches by remember(currentUser, searchQuery) {
+//        currentUser?.let { shoppingViewModel.getRecentSearches(it.userId) } ?: emptyFlow()
+//            .filter { it.contains(searchQuery, ignoreCase = true) } }
+//    }
 
     fun performSearch() {
         if (searchQuery.isNotBlank()) {
@@ -107,7 +115,7 @@ fun SearchInputScreen(
                 )
             }
 
-            if (recentSearches.isNotEmpty()) {
+            if (recentSearches.isNotEmpty() && searchQuery.isEmpty()) {
                 LazyColumn(modifier = Modifier.padding(top = 16.dp)) {
                     item {
                         Row(
@@ -120,7 +128,11 @@ fun SearchInputScreen(
                                 Text("전체 삭제")
                             }
                         }
-                        Divider()
+                        HorizontalDivider(
+                            Modifier,
+                            DividerDefaults.Thickness,
+                            DividerDefaults.color
+                        )
                     }
                     items(recentSearches) { history ->
                         Row(
@@ -142,6 +154,28 @@ fun SearchInputScreen(
                         }
                     }
                 }
+            } else if (recentSearches.isNotEmpty() && searchQuery.isNotEmpty()) {
+                LazyColumn(modifier = Modifier.padding(top = 16.dp)) {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("연관 검색어", style = MaterialTheme.typography.titleMedium)
+                            TextButton(onClick = { currentUser?.let { shoppingViewModel.clearAllSearchHistory(it.userId) } }) {
+                                Text("전체 삭제")
+                            }
+                        }
+                        HorizontalDivider(
+                            Modifier,
+                            DividerDefaults.Thickness,
+                            DividerDefaults.color
+                        )
+                    }
+
+                }
+
             }
         }
     }
