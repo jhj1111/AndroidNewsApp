@@ -5,6 +5,9 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+/**
+ * 상품의 타입을 정의하는 엔티티 (e.g., "일반상품", "중고상품")
+ */
 @Entity(
     tableName = "product_type",
     indices = [Index(value = ["type_name"], unique = true)]
@@ -21,5 +24,5 @@ data class ProductType(
     val typeDescription: String?,
 
     @ColumnInfo(name = "is_active")
-    val isActive: Boolean
+    val isActive: Boolean = true
 )

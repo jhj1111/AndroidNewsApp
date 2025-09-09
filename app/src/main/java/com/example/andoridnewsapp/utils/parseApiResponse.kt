@@ -36,6 +36,11 @@ fun parseApiResponse(
                 productType = determineProductType(item.productType), // ProductType 매핑 필요
                 brand = item.brand,
                 maker = item.maker,
+                category1 = item.category1,
+                category2 = item.category2,
+                category3 = item.category3,
+                category4 = item.category4,
+                fullCategoryPath = "$item.category1 > $item.category2 > $item.category3 > $item.category4",
                 createdAt = currentTime,
                 updatedAt = currentTime,
                 viewCount = 0,

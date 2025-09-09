@@ -7,6 +7,9 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.util.Date
 
+/**
+ * 사용자별 검색 기록을 담는 엔티티
+ */
 @Entity(
     tableName = "search_history",
     foreignKeys = [
@@ -25,7 +28,7 @@ data class SearchHistory(
     val searchId: Int = 0,
 
     @ColumnInfo(name = "user_id", index = true)
-    val userId: String,
+    val userId: Int,
 
     @ColumnInfo(name = "search_keyword")
     val searchKeyword: String,
@@ -37,5 +40,8 @@ data class SearchHistory(
     val resultCount: Int,
 
     @ColumnInfo(name = "search_filters")
-    val searchFilters: String?
+    val searchFilters: String?, // JSON 형태의 문자열로 필터 정보 저장
+
+    @ColumnInfo(name = "category_filter")
+    val categoryFilter: String?
 )

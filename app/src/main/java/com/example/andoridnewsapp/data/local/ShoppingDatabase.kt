@@ -9,11 +9,10 @@ import com.example.andoridnewsapp.data.local.converter.DateConverter
 import com.example.andoridnewsapp.data.local.dao.ProductDao
 import com.example.andoridnewsapp.data.local.dao.ShoppingCacheDao
 import com.example.andoridnewsapp.data.local.dao.UserDao
-import com.example.andoridnewsapp.data.local.entry.Category
+import com.example.andoridnewsapp.data.local.entry.CategoryIndex
 import com.example.andoridnewsapp.data.local.entry.PriceHistory
 import com.example.andoridnewsapp.data.local.entry.Product
 import com.example.andoridnewsapp.data.local.entry.ProductAlert
-import com.example.andoridnewsapp.data.local.entry.ProductCategory
 import com.example.andoridnewsapp.data.local.entry.ProductType
 import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.ShoppingCache
@@ -23,8 +22,16 @@ import com.example.andoridnewsapp.data.local.entry.Wishlist
 
 @Database(
     entities = [
-        User::class, SearchHistory::class, UserPreferences::class, Wishlist::class,
-        Product::class, ShoppingCache::class, Category::class, PriceHistory::class, ProductAlert::class, ProductCategory::class, ProductType::class
+        User::class,
+        Product::class,
+        Wishlist::class,
+        CategoryIndex::class,
+        SearchHistory::class,
+        UserPreferences::class,
+        PriceHistory::class,
+        ProductAlert::class,
+        ShoppingCache::class,
+        ProductType::class,
     ],
     version = 1,
     exportSchema = false

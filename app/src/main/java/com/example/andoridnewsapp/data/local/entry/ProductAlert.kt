@@ -6,6 +6,9 @@ import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import java.util.Date
 
+/**
+ * 사용자가 설정한 상품 가격 알림 정보를 담는 엔티티
+ */
 @Entity(
     tableName = "product_alert",
     foreignKeys = [
@@ -29,7 +32,7 @@ data class ProductAlert(
     val alertId: Int = 0,
 
     @ColumnInfo(name = "user_id", index = true)
-    val userId: String,
+    val userId: Int,
 
     @ColumnInfo(name = "product_id", index = true)
     val productId: Int,
@@ -38,11 +41,11 @@ data class ProductAlert(
     val targetPrice: Int,
 
     @ColumnInfo(name = "is_active")
-    val isActive: Boolean,
+    val isActive: Boolean = true,
 
     @ColumnInfo(name = "created_at")
     val createdAt: Date,
 
     @ColumnInfo(name = "triggered_at")
-    val triggeredAt: Date?
+    val triggeredAt: Date? // 알림이 발생한 시간
 )

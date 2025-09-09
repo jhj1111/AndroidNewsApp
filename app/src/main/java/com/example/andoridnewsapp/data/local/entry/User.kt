@@ -6,6 +6,9 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.util.Date
 
+/**
+ * 사용자 정보를 담는 엔티티
+ */
 @Entity(
     tableName = "user",
     indices = [
@@ -46,5 +49,5 @@ data class User(
     val isAdmin: Boolean = false,
 
     @ColumnInfo(name = "is_active")
-    val isActive: Boolean
+    val isActive: Boolean = true
 )

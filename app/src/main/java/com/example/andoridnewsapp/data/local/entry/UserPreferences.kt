@@ -3,10 +3,12 @@ package com.example.andoridnewsapp.data.local.entry
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
-import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.util.Date
 
+/**
+ * 사용자별 선호 설정 정보를 담는 엔티티
+ */
 @Entity(
     tableName = "user_preferences",
     foreignKeys = [
@@ -15,16 +17,7 @@ import java.util.Date
             parentColumns = ["user_id"],
             childColumns = ["user_id"],
             onDelete = ForeignKey.CASCADE
-        ),
-        ForeignKey(
-            entity = Category::class,
-            parentColumns = ["category_id"],
-            childColumns = ["category_id"],
-            onDelete = ForeignKey.CASCADE
         )
-    ],
-    indices = [
-        Index(value = ["min_price", "max_price"])
     ]
 )
 data class UserPreferences(
@@ -33,10 +26,20 @@ data class UserPreferences(
     val preferenceId: Int = 0,
 
     @ColumnInfo(name = "user_id", index = true)
-    val userId: String,
+    val userId: Int,
 
-    @ColumnInfo(name = "category_id", index = true)
-    val categoryId: Int,
+    // ERD에 따라 카테고리 ID 대신 문자열로 저장
+    @ColumnInfo(name = "category1")
+    val category1: String?,
+
+    @ColumnInfo(name = "category2")
+    val category2: String?,
+
+    @ColumnInfo(name = "category3")
+    val category3: String?,
+
+    @ColumnInfo(name = "category4")
+    val category4: String?,
 
     @ColumnInfo(name = "min_price")
     val minPrice: Int?,
@@ -45,7 +48,7 @@ data class UserPreferences(
     val maxPrice: Int?,
 
     @ColumnInfo(name = "priority_level")
-    val priorityLevel: Int,
+    val priorityLevel: Int = 3,
 
     @ColumnInfo(name = "created_at")
     val createdAt: Date,

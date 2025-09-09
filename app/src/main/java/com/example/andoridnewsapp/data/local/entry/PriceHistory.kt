@@ -6,6 +6,9 @@ import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import java.util.Date
 
+/**
+ * 상품의 가격 변동 이력을 담는 엔티티
+ */
 @Entity(
     tableName = "price_history",
     foreignKeys = [
@@ -35,5 +38,5 @@ data class PriceHistory(
     val recordedAt: Date,
 
     @ColumnInfo(name = "source")
-    val source: String?
+    val source: String? // 가격 정보 출처 (e.g., "Naver API", "Manual")
 )

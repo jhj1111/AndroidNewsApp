@@ -6,6 +6,9 @@ import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import java.util.Date
 
+/**
+ * 사용자별 위시리스트 정보를 담는 엔티티
+ */
 @Entity(
     tableName = "wishlist",
     foreignKeys = [
@@ -29,7 +32,7 @@ data class Wishlist(
     val wishlistId: Int = 0,
 
     @ColumnInfo(name = "user_id", index = true)
-    val userId: String,
+    val userId: Int,
 
     @ColumnInfo(name = "product_id", index = true)
     val productId: Int,
@@ -41,8 +44,8 @@ data class Wishlist(
     val memo: String?,
 
     @ColumnInfo(name = "is_active")
-    val isActive: Boolean,
+    val isActive: Boolean = true,
 
     @ColumnInfo(name = "priority_level")
-    val priorityLevel: Int
+    val priorityLevel: Int = 3 // 기본 우선순위
 )
