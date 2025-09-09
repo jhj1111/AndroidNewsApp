@@ -37,7 +37,6 @@ import java.util.Date
 fun UserSignUpScreen(
     navController: NavHostController,
     userViewModel: UserViewModel,// 실제 사용 시 ViewModel 주입
-    currentUserInfo: User? = null,
 ) {
     var currentUser = userViewModel.currentUser.collectAsState().value
     var isUpdate: Boolean? = null
@@ -57,7 +56,7 @@ fun UserSignUpScreen(
     userInfo.put("주소", address)
 
     LaunchedEffect(Unit) {
-        if (currentUserInfo != null && currentUser == currentUserInfo) {
+        if (currentUser != null) {
             isUpdate = true
 
             userId.value = currentUser.userId
@@ -90,9 +89,8 @@ fun UserSignUpScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             userInfo.forEach { (key, value) ->
-                val infoText = if (key == "아이디" || key == "비밀번호") "로그인 정보" else "사용자 정보"
                 item {
-                    Text(infoText, style = MaterialTheme.typography.titleMedium)
+                    if (key == "아이디") Text("로그인 정보", style = MaterialTheme.typography.titleMedium)
                     OutlinedTextField(
                         value = value.value,
                         onValueChange = { value.value = it },
@@ -100,68 +98,12 @@ fun UserSignUpScreen(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    if (key == "비밀번호") {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text("사용자 정보")
+                    }
                 }
             }
-//            item { Spacer(modifier = Modifier.height(8.dp)) }
-//
-//            item {
-//                Text("로그인 정보", style = MaterialTheme.typography.titleMedium)
-//                OutlinedTextField(
-//                    value = userId,
-//                    onValueChange = { userId = it },
-//                    label = { Text("아이디") },
-//                    modifier = Modifier.fillMaxWidth(),
-//                    singleLine = true
-//                )
-//                Spacer(modifier = Modifier.height(8.dp))
-//                OutlinedTextField(
-//                    value = password,
-//                    onValueChange = { password = it },
-//                    label = { Text("비밀번호") },
-//                    modifier = Modifier.fillMaxWidth(),
-//                    singleLine = true,
-//                    visualTransformation = PasswordVisualTransformation(),
-//                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
-//                )
-//            }
-//
-//            item {
-//                Text("사용자 정보", style = MaterialTheme.typography.titleMedium)
-//                OutlinedTextField(
-//                    value = nickname,
-//                    onValueChange = { nickname = it },
-//                    label = { Text("이름") },
-//                    modifier = Modifier.fillMaxWidth(),
-//                    singleLine = true
-//                )
-//                Spacer(modifier = Modifier.height(8.dp))
-//                OutlinedTextField(
-//                    value = email,
-//                    onValueChange = { email = it },
-//                    label = { Text("이메일") },
-//                    modifier = Modifier.fillMaxWidth(),
-//                    singleLine = true,
-//                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-//                )
-//                Spacer(modifier = Modifier.height(8.dp))
-//                OutlinedTextField(
-//                    value = phone,
-//                    onValueChange = { phone = it },
-//                    label = { Text("전화번호") },
-//                    modifier = Modifier.fillMaxWidth(),
-//                    singleLine = true,
-//                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
-//                )
-//                Spacer(modifier = Modifier.height(8.dp))
-//                OutlinedTextField(
-//                    value = address,
-//                    onValueChange = { address = it },
-//                    label = { Text("주소") },
-//                    modifier = Modifier.fillMaxWidth(),
-//                    singleLine = true
-//                )
-//            }
 
             item {
                 val scope = rememberCoroutineScope()
@@ -223,7 +165,8 @@ fun UserSignUpScreen(
 //                    enabled = userId.isNotBlank() && password.isNotBlank() && nickname.isNotBlank() && email.isNotBlank() && phone.isNotBlank() && address.isNotBlank()
                     enabled = userInfo.values.all { it.value.isNotBlank() }
                 ) {
-                    Text("가입하기")
+                    val text = if (isUpdate == true) "수정하기" else "가입하기"
+                    Text(text)
                 }
             }
         }

@@ -9,9 +9,11 @@ import androidx.navigation.compose.composable
 import com.example.andoridnewsapp.ARTICLE_SEARCH_ROUTE
 import com.example.andoridnewsapp.HOME
 import com.example.andoridnewsapp.LOGIN_SCREEN_ROOT
+import com.example.andoridnewsapp.USER_INFO_ROOT
 import com.example.andoridnewsapp.User_SignUp_ROOT
 import com.example.andoridnewsapp.ui.home.HomeScreen
 import com.example.andoridnewsapp.ui.User.LogInScreen
+import com.example.andoridnewsapp.ui.User.UserInfo
 import com.example.andoridnewsapp.ui.User.UserSignUpScreen
 import com.example.andoridnewsapp.ui.User.UserViewModel
 import com.example.andoridnewsapp.ui.search.ShoppingViewModel
@@ -57,6 +59,13 @@ fun AppNavigation(
 
         composable(route = User_SignUp_ROOT) {
             UserSignUpScreen(
+                navController = navController,
+                userViewModel = userViewModel,
+            )
+        }
+
+        composable(route = USER_INFO_ROOT) {
+            UserInfo(
                 navController = navController,
                 userViewModel = userViewModel,
             )
