@@ -55,6 +55,9 @@ class ShoppingRepository(
 ) {
     companion object { private const val CACHE_EXPIRATION_MINUTES = 5 * 60 * 1000L }    // 5분
     suspend fun getArticles(queryList: articleQueryList): SearchResult {
+        // 만료된 캐시 삭제
+        shoppingCacheDao.deleteExpiredCashes(System.currentTimeMillis())
+
         println("queryList: $queryList")
         val cacheKey = generateCacheKey(queryList)
         // 캐시가 있는지 확인
