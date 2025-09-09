@@ -46,7 +46,10 @@ fun AppNavigation(
             ShoppingSearchScreen(
                 navController = navController,
                 userViewModel = userViewModel,
-                shoppingSearchViewModel = viewModel(),
+                shoppingSearchViewModel = shoppingViewModel,
+                onClick = { product ->
+                    shoppingViewModel.insert(product)
+                }
             )
         }
 

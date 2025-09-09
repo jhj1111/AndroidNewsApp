@@ -8,10 +8,13 @@ import com.example.andoridnewsapp.data.local.entry.Product
 
 @Dao
 interface ProductDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(products: List<Product>)
-
     @Query("SELECT * FROM product WHERE title LIKE '%' || :query || '%'")
     suspend fun searchProducts(query: String): List<Product>
+    // Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(product: Product)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(products: List<Product>)
 
 }

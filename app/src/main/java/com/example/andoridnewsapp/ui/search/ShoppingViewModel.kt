@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.andoridnewsapp.data.local.ShoppingDatabase
+import com.example.andoridnewsapp.data.local.entry.Product
 import com.example.andoridnewsapp.data.remote.NaverRetrofit
 import com.example.andoridnewsapp.data.repository.SearchResult
 import com.example.andoridnewsapp.data.repository.ShoppingRepository
@@ -35,6 +36,18 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+        }
+    }
+    // INSERT
+    fun insert(product: Product) {
+        viewModelScope.launch {
+            productDao.insert(product)
+        }
+    }
+
+    fun insert(products: List<Product>) {
+        viewModelScope.launch {
+            productDao.insert(products)
         }
     }
 }

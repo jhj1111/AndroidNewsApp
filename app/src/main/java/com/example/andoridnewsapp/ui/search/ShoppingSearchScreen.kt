@@ -65,6 +65,7 @@ fun ShoppingSearchScreen(
     userViewModel: UserViewModel,
     shoppingSearchViewModel: ShoppingViewModel,
     modifier: Modifier = Modifier,
+    onClick: (Product) -> Unit,
 ) {
     val searchedProducts by shoppingSearchViewModel.articleList
 //    val isLoading by articleViewModel.isLoading.collectAsState() // isLoading StateFlow가 있다고 가정
@@ -80,15 +81,6 @@ fun ShoppingSearchScreen(
     }
 
     Scaffold(
-//        topBar = {
-//            TopAppBar(
-//                title = { Text("상품 검색") },
-//                colors = TopAppBarDefaults.topAppBarColors(
-//                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-//                    titleContentColor = MaterialTheme.colorScheme.primary
-//                )
-//            )
-//        },
         topBar = {
             TopBarNav(
                 navController = navController,
@@ -116,8 +108,6 @@ fun ShoppingSearchScreen(
             )
 
             Box(modifier = Modifier.weight(1f)) {
-//                if (articlesState.items.isEmpty()) {
-//                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 if (searchedProducts.products.isEmpty()) {
                     Text(
                         "No articles found. Try a different search.",
@@ -130,13 +120,14 @@ fun ShoppingSearchScreen(
                     searchedProducts.products.let { items ->
                         LazyColumn(
                             contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             items(
                                 items = items,
-                                key = { item -> item.link } // 고유 키 사용
+                                key = { item -> item.link }, // 고유 키 사용
+
                             ) { searchedItem ->
-                                SearcedItem(article = searchedItem)
+                                SearcedItem(article = searchedItem, onClick = onClick)
                             }
                         }
                     }
@@ -275,7 +266,7 @@ fun <T> OptionDropdown(
 
 
 @Composable
-fun SearcedItem(article: Product) { // ItemsDto는 API 응답의 개별 기사 항목 DTO
+fun SearcedItem(article: Product, onClick: (Product) -> Unit) { // ItemsDto는 API 응답의 개별 기사 항목 DTO
     val context = LocalContext.current
 
     Card(
@@ -287,10 +278,17 @@ fun SearcedItem(article: Product) { // ItemsDto는 API 응답의 개별 기사 �
                     context.startActivity(intent)
                 }
             },
+        onClick = { onClick(article) },
+        shape = MaterialTheme.shapes.medium,
+        border = CardDefaults.outlinedCardBorder(),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.Start,
+            ) {
             val title = HtmlCompat.fromHtml(article.title, HtmlCompat.FROM_HTML_MODE_COMPACT).toString()
             Text(
                 text = title,
