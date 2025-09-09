@@ -6,10 +6,12 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.example.andoridnewsapp.BuildConfig
 import com.example.andoridnewsapp.data.local.dao.ProductDao
+import com.example.andoridnewsapp.data.local.dao.SearchClickHistoryDao
 import com.example.andoridnewsapp.data.local.dao.SearchHistoryDao
 import com.example.andoridnewsapp.data.local.dao.ShoppingCacheDao
 import com.example.andoridnewsapp.data.local.dao.WishlistDao
 import com.example.andoridnewsapp.data.local.entry.Product
+import com.example.andoridnewsapp.data.local.entry.SearchClickHistory
 import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.ShoppingCache
 import com.example.andoridnewsapp.data.local.entry.Wishlist
@@ -37,7 +39,8 @@ class ShoppingRepository(
     private val shoppingCacheDao: ShoppingCacheDao,
     private val productDao: ProductDao,
     private val searchHistoryDao: SearchHistoryDao,
-    private val wishlistDao: WishlistDao
+    private val wishlistDao: WishlistDao,
+    private val searchClickHistoryDao: SearchClickHistoryDao
 ) {
     companion object {
         private const val CACHE_EXPIRATION_MINUTES = 5 * 60 * 1000L    // 5분
@@ -66,6 +69,10 @@ class ShoppingRepository(
 
     suspend fun getWishlistByProductId(userId: String, productId: Int): Wishlist? {
         return wishlistDao.getWishlistByProductId(userId, productId)
+    }
+
+    suspend fun insertSearchClickHistory(searchClickHistory: SearchClickHistory) {
+        searchClickHistoryDao.insert(searchClickHistory)
     }
 
     suspend fun getArticles(queryList: articleQueryList): SearchResult {
@@ -120,8 +127,8 @@ class ShoppingRepository(
         return searchHistoryDao.getRecentSearches(userId)
     }
 
-    suspend fun insertSearchHistory(searchHistory: SearchHistory) {
-        searchHistoryDao.insert(searchHistory)
+    suspend fun insertSearchHistory(searchHistory: SearchHistory): Long {
+        return searchHistoryDao.insert(searchHistory)
     }
 
     suspend fun deleteSearchHistory(searchHistory: SearchHistory) {

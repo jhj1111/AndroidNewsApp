@@ -8,6 +8,7 @@ import androidx.paging.cachedIn
 import androidx.room.Transaction
 import com.example.andoridnewsapp.data.local.ShoppingDatabase
 import com.example.andoridnewsapp.data.local.entry.Product
+import com.example.andoridnewsapp.data.local.entry.SearchClickHistory
 import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.data.local.entry.Wishlist
@@ -31,13 +32,15 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
     private val wishlistDao = database.wishlistDao()
     private val shoppingCacheDao = database.shoppingCacheDao()
     private val searchHistoryDao = database.searchHistoryDao()
+    private val searchClickHistoryDao = database.searchClickHistoryDao()
 
     private val shoppingRepository = ShoppingRepository(
         apiService = NaverRetrofit.api,
         shoppingCacheDao = shoppingCacheDao,
         productDao = productDao,
         searchHistoryDao = searchHistoryDao,
-        wishlistDao = wishlistDao
+        wishlistDao = wishlistDao,
+        searchClickHistoryDao = searchClickHistoryDao
     )
 
     // For API Search Screen
@@ -59,7 +62,8 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
         }
     }.cachedIn(viewModelScope)
 
-    fun searchArticles(query: String, userId: String?) {
+    fun searchArticles(query: String, userId: String?): Long? {
+        var newSearchId: Long? = null
         _searchQuery.value = query
         if (!userId.isNullOrBlank() && query.isNotBlank()) {
             viewModelScope.launch {
@@ -71,8 +75,20 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
                     searchFilters = null,
                     categoryFilter = null
                 )
-                shoppingRepository.insertSearchHistory(searchHistory)
+                newSearchId = shoppingRepository.insertSearchHistory(searchHistory)
             }
+        }
+        return newSearchId
+    }
+
+    fun recordSearchClick(searchId: Int, productId: Int) {
+        viewModelScope.launch {
+            val searchClickHistory = SearchClickHistory(
+                searchId = searchId,
+                productId = productId,
+                clickedAt = Date()
+            )
+            shoppingRepository.insertSearchClickHistory(searchClickHistory)
         }
     }
 

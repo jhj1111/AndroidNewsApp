@@ -11,6 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.andoridnewsapp.data.local.converter.DateConverter
 import com.example.andoridnewsapp.data.local.dao.ProductDao
 import com.example.andoridnewsapp.data.local.dao.ProductTypeDao
+import com.example.andoridnewsapp.data.local.dao.SearchClickHistoryDao
 import com.example.andoridnewsapp.data.local.dao.SearchHistoryDao
 import com.example.andoridnewsapp.data.local.dao.ShoppingCacheDao
 import com.example.andoridnewsapp.data.local.dao.UserDao
@@ -20,6 +21,7 @@ import com.example.andoridnewsapp.data.local.entry.PriceHistory
 import com.example.andoridnewsapp.data.local.entry.Product
 import com.example.andoridnewsapp.data.local.entry.ProductAlert
 import com.example.andoridnewsapp.data.local.entry.ProductType
+import com.example.andoridnewsapp.data.local.entry.SearchClickHistory
 import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.ShoppingCache
 import com.example.andoridnewsapp.data.local.entry.User
@@ -42,8 +44,9 @@ import kotlinx.coroutines.launch
         ProductAlert::class,
         ShoppingCache::class,
         ProductType::class,
+        SearchClickHistory::class // Added SearchClickHistory
     ],
-    version = 2,
+    version = 2, // Incremented version
     exportSchema = false
 )
 @TypeConverters(DateConverter::class)
@@ -54,6 +57,7 @@ abstract class ShoppingDatabase : RoomDatabase() {
     abstract fun shoppingCacheDao(): ShoppingCacheDao
     abstract fun productTypeDao(): ProductTypeDao
     abstract fun searchHistoryDao(): SearchHistoryDao
+    abstract fun searchClickHistoryDao(): SearchClickHistoryDao // Added SearchClickHistoryDao
 
     companion object {
         @Volatile

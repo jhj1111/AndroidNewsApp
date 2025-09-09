@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface SearchHistoryDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insert(searchHistory: SearchHistory)
+    suspend fun insert(searchHistory: SearchHistory): Long
 
     // 동일한 키워드는 가장 최근 검색 기록만 가져오도록 수정
     @Query("""

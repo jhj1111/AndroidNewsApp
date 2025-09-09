@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -57,9 +59,10 @@ fun ShoppingSearchScreen(
     val currentUser by userViewModel.currentUser.collectAsState()
     val sortOption by shoppingSearchViewModel.sortOption.collectAsState()
     val lazyPagingItems = shoppingSearchViewModel.shoppingPagingFlow.collectAsLazyPagingItems()
+    val currentSearchId = remember { mutableStateOf<Long?>(null) } // searchId 상태 추가
 
     LaunchedEffect(query) {
-        shoppingSearchViewModel.searchArticles(query, currentUser?.userId)
+        currentSearchId.value = shoppingSearchViewModel.searchArticles(query, userId = currentUser?.userId) // searchId 받기
     }
 
     Scaffold(
@@ -97,7 +100,19 @@ fun ShoppingSearchScreen(
                     ) { index ->
                         val item = lazyPagingItems[index]
                         if (item != null) {
-                            SearcedItem(article = item, currentUser = currentUser, onClick = onClick)
+                            SearcedItem(
+                                article = item,
+                                currentUser = currentUser,
+                                onClick = { product, user ->
+                                    if (user != null) shoppingSearchViewModel.insert(product, user)
+                                    currentSearchId.value?.let { searchId -> // searchId가 있을 때만 기록
+                                        shoppingSearchViewModel.recordSearchClick(
+                                            searchId.toInt(),
+                                            product.productId
+                                        )
+                                    }
+                                }
+                            )
                         }
                     }
 
