@@ -71,4 +71,10 @@ class UserViewModel(application: Application): AndroidViewModel(application) {
             _currentUser.value = currentUser
         }
     }
+    // Delete funtion
+    fun deleteUser(user: User) {
+        viewModelScope.launch {
+            _userDao.delete(user)
+        }
+    }
 }
