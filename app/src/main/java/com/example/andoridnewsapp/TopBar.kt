@@ -1,5 +1,6 @@
 package com.example.andoridnewsapp
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavHostController
 import com.example.andoridnewsapp.ui.login.UserViewModel
 
@@ -27,15 +29,18 @@ fun TopBarNav(
     topBarTitle: String,
 ) {
     val currentUser = userViewModel.currentUser.collectAsState()
-    val currentUserNickName = currentUser.value?.nickname ?: "Guest"
+    val currentUserNickname = currentUser.value?.nickname ?: "Guest"
+    Log.d("TopBarNav", "currentUserNickname: $currentUserNickname")
 
     TopAppBar(
         title = {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(topBarTitle)
                 Row {
+                    Text(currentUserNickname, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+
                     IconButton(onClick = {
-                        if (currentUserNickName == "Guest") {
+                        if (currentUserNickname == "Guest") {
                             navController.navigate(LOGIN_SCREEN_ROOT)
                         } else {
                             userViewModel.logout()
@@ -44,7 +49,7 @@ fun TopBarNav(
                         }
                     }
                     ) {
-                        Image(if (currentUserNickName=="Guest") Icons.Filled.Person else Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Login")
+                        Image(if (currentUserNickname=="Guest") Icons.Filled.Person else Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Login")
                     }
                 }
             }

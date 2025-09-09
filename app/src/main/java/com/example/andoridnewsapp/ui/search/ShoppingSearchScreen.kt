@@ -54,12 +54,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.core.text.HtmlCompat
+import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
+import com.example.andoridnewsapp.TopBarNav
 import com.example.andoridnewsapp.data.local.entry.Product
+import com.example.andoridnewsapp.ui.login.UserViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShoppingSearchScreen(
+    navController: NavHostController,
+    userViewModel: UserViewModel,
     shoppingSearchViewModel: ShoppingViewModel,
     modifier: Modifier = Modifier,
 ) {
@@ -77,18 +82,27 @@ fun ShoppingSearchScreen(
     }
 
     Scaffold(
+//        topBar = {
+//            TopAppBar(
+//                title = { Text("상품 검색") },
+//                colors = TopAppBarDefaults.topAppBarColors(
+//                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+//                    titleContentColor = MaterialTheme.colorScheme.primary
+//                )
+//            )
+//        },
         topBar = {
-            TopAppBar(
-                title = { Text("상품 검색") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.primary
-                )
+            TopBarNav(
+                navController = navController,
+                userViewModel = userViewModel,
+                topBarTitle = "상품 검색"
             )
         },
         modifier = modifier
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+        Column(modifier = Modifier
+            .padding(innerPadding)
+            .fillMaxSize()) {
             SearchBarWithOptions(
                 searchQuery = searchQuery,
                 onQueryChange = { searchQuery = it },
@@ -109,7 +123,9 @@ fun ShoppingSearchScreen(
                 if (searchedProducts.products.isEmpty()) {
                     Text(
                         "No articles found. Try a different search.",
-                        modifier = Modifier.align(Alignment.Center).padding(16.dp),
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(16.dp),
                         style = MaterialTheme.typography.bodyLarge
                     )
                 } else {

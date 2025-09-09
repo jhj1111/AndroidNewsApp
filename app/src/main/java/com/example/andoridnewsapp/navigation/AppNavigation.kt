@@ -9,8 +9,11 @@ import androidx.navigation.compose.composable
 import com.example.andoridnewsapp.ARTICLE_SEARCH_ROUTE
 import com.example.andoridnewsapp.HOME
 import com.example.andoridnewsapp.LOGIN_SCREEN_ROOT
+import com.example.andoridnewsapp.User_SignUp_ROOT
 import com.example.andoridnewsapp.ui.home.HomeScreen
 import com.example.andoridnewsapp.ui.login.LogInScreen
+import com.example.andoridnewsapp.ui.login.UserSignUpScreen
+import com.example.andoridnewsapp.ui.login.UserViewModel
 import com.example.andoridnewsapp.ui.search.ShoppingViewModel
 import com.example.andoridnewsapp.ui.search.ShoppingSearchScreen
 
@@ -18,7 +21,8 @@ import com.example.andoridnewsapp.ui.search.ShoppingSearchScreen
 fun AppNavigation(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    articleViewModel: ShoppingViewModel,
+    userViewModel: UserViewModel,
+    shoppingViewModel: ShoppingViewModel,
 ) {
     NavHost(
         navController = navController,
@@ -27,7 +31,9 @@ fun AppNavigation(
     ) {
         composable(route = HOME) {
             HomeScreen(
-                articleViewModel = articleViewModel,
+                navController = navController,
+                userViewModel = userViewModel,
+                shoppingViewModel = viewModel(),
                 onClick = {
                     navController.navigate(HOME)
                 }
@@ -36,14 +42,23 @@ fun AppNavigation(
 
         composable(route = ARTICLE_SEARCH_ROUTE) {
             ShoppingSearchScreen(
+                navController = navController,
+                userViewModel = userViewModel,
                 shoppingSearchViewModel = viewModel(),
             )
         }
 
         composable(route = LOGIN_SCREEN_ROOT) {
             LogInScreen(
-                userViewModel = viewModel(),
+                userViewModel = userViewModel,
                 navController = navController,
+            )
+        }
+
+        composable(route = User_SignUp_ROOT) {
+            UserSignUpScreen(
+                navController = navController,
+                userViewModel = userViewModel,
             )
         }
     }

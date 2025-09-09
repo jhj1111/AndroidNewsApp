@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.andoridnewsapp.HOME
+import com.example.andoridnewsapp.User_SignUp_ROOT
 import com.example.andoridnewsapp.data.local.entry.User
 import kotlinx.coroutines.launch
 
@@ -103,7 +104,7 @@ fun LogInScreen(
 
             Button(
                 onClick = {
-                    navController.navigate(CREATE_USER_ROOT)
+                    navController.navigate(User_SignUp_ROOT)
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {

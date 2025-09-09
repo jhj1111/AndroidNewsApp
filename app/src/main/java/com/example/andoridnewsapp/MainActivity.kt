@@ -36,6 +36,7 @@ const val ARTICLE_SEARCH_ROUTE = "search"
 const val ARTICLE_SCRAP_ROOT = "scrap"
 const val USER_INFO_ROOT = "user_info"
 const val LOGIN_SCREEN_ROOT = "login"
+const val User_SignUp_ROOT = "signup"
 const val ADMIN_ROOT = "admin"
 
 class MainActivity : ComponentActivity() {
@@ -104,7 +105,8 @@ fun MainScreen(
             AppNavigation(
                 navController = navController,
                 modifier = Modifier.padding(it),
-                articleViewModel = viewModel(),
+                userViewModel = viewModel(),
+                shoppingViewModel = viewModel(),
             )
         }
     }

@@ -3,7 +3,8 @@ package com.example.andoridnewsapp.ui.login
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.andoridnewsapp.data.local.UserDatabase
+import com.example.andoridnewsapp.data.local.ShoppingDatabase
+//import com.example.andoridnewsapp.data.local.UserDatabase
 import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.utils.getHash
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class UserViewModel(application: Application): AndroidViewModel(application) {
-    private val _userDao = UserDatabase.getInstance(application).userDao()
+    private val _userDao = ShoppingDatabase.getInstance(application).userDao()
     private val _listUsers = MutableStateFlow<List<User>>(emptyList<User>())
     private val _currentUser = MutableStateFlow<User?>(null)
 
@@ -53,7 +54,18 @@ class UserViewModel(application: Application): AndroidViewModel(application) {
         return _userDao.getUserByUserId(userId)
     }
     // INSERT function
+    fun signUp(user: User) {
+        viewModelScope.launch {
+            _userDao.insert(user)
+        }
+    }
     // UPDATE function
+    fun updateUser(user: User) {
+        viewModelScope.launch {
+            _userDao.update(user)
+        }
+    }
+
     fun updateCurrentUser(currentUser: User?) {
         viewModelScope.launch {
             _currentUser.value = currentUser

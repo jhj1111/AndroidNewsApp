@@ -13,13 +13,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import com.example.andoridnewsapp.TopBarNav
+import com.example.andoridnewsapp.ui.login.UserViewModel
 import com.example.andoridnewsapp.ui.search.ShoppingViewModel
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    articleViewModel: ShoppingViewModel,
+    navController: NavHostController,
+    userViewModel: UserViewModel,
+    shoppingViewModel: ShoppingViewModel,
     onClick: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -30,15 +35,22 @@ fun HomeScreen(
 //    }
 
     Scaffold(
+//        topBar = {
+//            TopAppBar(
+//                title = { Text("HOME") },
+//                colors = TopAppBarDefaults.topAppBarColors(
+//                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+//                    titleContentColor = MaterialTheme.colorScheme.primary
+//                )
+//            )
+//        }
         topBar = {
-            TopAppBar(
-                title = { Text("HOME") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.primary
-                )
+            TopBarNav(
+                navController = navController,
+                userViewModel = userViewModel,
+                topBarTitle = "상품 검색"
             )
-        }
+        },
     ) { innerPadding ->
         Box(
             modifier = Modifier

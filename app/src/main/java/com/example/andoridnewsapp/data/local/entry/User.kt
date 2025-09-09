@@ -18,26 +18,32 @@ data class User(
     @ColumnInfo(name = "user_id")
     val userId: String,
 
-    @ColumnInfo(name = "email")
-    val email: String,
-
     @ColumnInfo(name = "password_hash")
     val passwordHash: String,
 
     @ColumnInfo(name = "nickname")
     val nickname: String,
 
+    @ColumnInfo(name = "email")
+    val email: String,
+
+    @ColumnInfo(name = "phone")
+    val phone: String,
+
+    @ColumnInfo(name = "address")
+    val address: String,
+
     @ColumnInfo(name = "profile_image_url")
     val profileImageUrl: String?,
 
     @ColumnInfo(name = "created_at")
-    val createdAt: Date,
+    val createdAt: Date = Date(),
 
     @ColumnInfo(name = "updated_at")
     val updatedAt: Date,
 
     @ColumnInfo(name = "is_admin")
-    val isAdmin: Boolean,
+    val isAdmin: Boolean = false,
 
     @ColumnInfo(name = "is_active")
     val isActive: Boolean
