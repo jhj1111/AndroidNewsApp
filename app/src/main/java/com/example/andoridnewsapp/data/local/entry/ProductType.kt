@@ -10,15 +10,18 @@ import androidx.room.PrimaryKey
  */
 @Entity(
     tableName = "product_type",
-    indices = [Index(value = ["type_name"], unique = true)]
+    indices = [Index(value = ["main_category", "sub_category"], unique = true)]
 )
 data class ProductType(
-    @PrimaryKey(autoGenerate = true)
+    @PrimaryKey
     @ColumnInfo(name = "type_id")
-    val typeId: Int = 0,
+    val typeId: Int,
 
-    @ColumnInfo(name = "type_name")
-    val typeName: String,
+    @ColumnInfo(name = "main_category")
+    val mainCategory: String,
+
+    @ColumnInfo(name = "sub_category")
+    val subCategory: String,
 
     @ColumnInfo(name = "type_description")
     val typeDescription: String?,

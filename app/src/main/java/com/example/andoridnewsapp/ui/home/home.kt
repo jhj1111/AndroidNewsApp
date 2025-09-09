@@ -7,12 +7,17 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import com.example.andoridnewsapp.TopBarNav
+import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.ui.User.UserViewModel
 import com.example.andoridnewsapp.ui.search.ShoppingViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -22,28 +27,20 @@ fun HomeScreen(
     shoppingViewModel: ShoppingViewModel,
     onClick: () -> Unit,
 ) {
+    val currentUser = remember { mutableStateOf<User?>(null) }
     val scope = rememberCoroutineScope()
-//    LaunchedEffect(Unit) {
-//        scope.launch {
-//            TODO()
-//        }
-//    }
+    LaunchedEffect(currentUser) {
+        scope.launch {
+            currentUser.value = userViewModel.currentUser.value
+        }
+    }
 
     Scaffold(
-//        topBar = {
-//            TopAppBar(
-//                title = { Text("HOME") },
-//                colors = TopAppBarDefaults.topAppBarColors(
-//                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-//                    titleContentColor = MaterialTheme.colorScheme.primary
-//                )
-//            )
-//        }
         topBar = {
             TopBarNav(
                 navController = navController,
                 userViewModel = userViewModel,
-                topBarTitle = "상품 검색"
+                topBarTitle = "쇼핑 검색 앱"
             )
         },
     ) { innerPadding ->

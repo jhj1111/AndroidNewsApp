@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
@@ -37,6 +38,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +58,7 @@ import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.example.andoridnewsapp.TopBarNav
 import com.example.andoridnewsapp.data.local.entry.Product
+import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.ui.User.UserViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,9 +68,10 @@ fun ShoppingSearchScreen(
     userViewModel: UserViewModel,
     shoppingSearchViewModel: ShoppingViewModel,
     modifier: Modifier = Modifier,
-    onClick: (Product) -> Unit,
+    onClick: (Product, User?) -> Unit,
 ) {
     val searchedProducts by shoppingSearchViewModel.articleList
+    val currentUser by userViewModel.currentUser.collectAsState()
 //    val isLoading by articleViewModel.isLoading.collectAsState() // isLoading StateFlow가 있다고 가정
 
     var searchQuery by remember { mutableStateOf("") } // 초기 검색어
@@ -127,7 +131,7 @@ fun ShoppingSearchScreen(
                                 key = { item -> item.link }, // 고유 키 사용
 
                             ) { searchedItem ->
-                                SearcedItem(article = searchedItem, onClick = onClick)
+                                SearcedItem(article = searchedItem, currentUser = currentUser, onClick = onClick)
                             }
                         }
                     }
@@ -167,7 +171,7 @@ fun SearchBarWithOptions(
                         }
                     }
                     IconButton(onClick = { showOptions = !showOptions }) {
-                        Icon(Icons.Default.AddCircle, contentDescription = "Search Options")
+                        Icon(Icons.Default.ArrowDropDown, contentDescription = "Search Options")
                     }
                 }
             },
@@ -266,7 +270,7 @@ fun <T> OptionDropdown(
 
 
 @Composable
-fun SearcedItem(article: Product, onClick: (Product) -> Unit) { // ItemsDto는 API 응답의 개별 기사 항목 DTO
+fun SearcedItem(article: Product, currentUser: User?, onClick: (Product, User?) -> Unit) { // ItemsDto는 API 응답의 개별 기사 항목 DTO
     val context = LocalContext.current
 
     Card(
@@ -278,7 +282,7 @@ fun SearcedItem(article: Product, onClick: (Product) -> Unit) { // ItemsDto는 A
                     context.startActivity(intent)
                 }
             },
-        onClick = { onClick(article) },
+        onClick = { onClick(article, currentUser) },
         shape = MaterialTheme.shapes.medium,
         border = CardDefaults.outlinedCardBorder(),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),

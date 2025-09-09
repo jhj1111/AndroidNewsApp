@@ -32,13 +32,13 @@ data class Wishlist(
     val wishlistId: Int = 0,
 
     @ColumnInfo(name = "user_id", index = true)
-    val userId: Int,
+    val userId: String,
 
     @ColumnInfo(name = "product_id", index = true)
     val productId: Int,
 
     @ColumnInfo(name = "added_at")
-    val addedAt: Date,
+    val addedAt: Date = Date(),
 
     @ColumnInfo(name = "memo")
     val memo: String?,
