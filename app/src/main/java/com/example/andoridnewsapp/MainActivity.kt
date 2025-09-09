@@ -17,16 +17,11 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
-import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.navigation.AppNavigation
-import com.example.andoridnewsapp.ui.User.UserViewModel
 import com.example.andoridnewsapp.ui.theme.AndoridNewsAppTheme
 
 data class BottomNavigationItem(
@@ -34,15 +29,6 @@ data class BottomNavigationItem(
     val icon: ImageVector,
     val route: String = label
 )
-
-const val HOME = "home"
-const val ARTICLE_SEARCH_ROUTE = "search"
-const val ARTICLE_SCRAP_ROOT = "scrap"
-const val USER_INFO_ROOT = "user_info"
-const val LOGIN_SCREEN_ROOT = "login"
-const val User_SignUp_ROOT = "signup"
-const val SCRAP_ROOT = "scrap"
-const val ADMIN_ROOT = "admin"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
