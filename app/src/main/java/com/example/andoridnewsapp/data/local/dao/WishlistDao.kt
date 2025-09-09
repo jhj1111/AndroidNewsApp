@@ -13,6 +13,10 @@ interface WishlistDao {
     // SELECT
     @Query("SELECT * FROM wishlist")
     suspend fun getAllWishlists(): List<Wishlist>
+
+    @Query("SELECT * FROM wishlist WHERE user_id = :userId AND product_id = :productId")
+    suspend fun getWishlistByProductId(userId: String, productId: Int): Wishlist?
+
     // INSERT
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(wishlist: Wishlist): Long

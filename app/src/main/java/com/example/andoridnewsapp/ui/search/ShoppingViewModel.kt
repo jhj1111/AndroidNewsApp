@@ -1,7 +1,6 @@
 package com.example.andoridnewsapp.ui.search
 
 import android.app.Application
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -13,9 +12,7 @@ import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.data.local.entry.Wishlist
 import com.example.andoridnewsapp.data.remote.NaverRetrofit
-import com.example.andoridnewsapp.data.repository.SearchResult
 import com.example.andoridnewsapp.data.repository.ShoppingRepository
-import com.example.andoridnewsapp.data.repository.articleQueryList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
+import java.util.Date
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShoppingViewModel(application: Application) : AndroidViewModel(application) {
@@ -38,12 +36,13 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
         apiService = NaverRetrofit.api,
         shoppingCacheDao = shoppingCacheDao,
         productDao = productDao,
-        searchHistoryDao = searchHistoryDao
+        searchHistoryDao = searchHistoryDao,
+        wishlistDao = wishlistDao
     )
 
+    // For API Search Screen
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
-
     private val _sortOption = MutableStateFlow("sim")
     val sortOption: StateFlow<String> = _sortOption.asStateFlow()
 
@@ -56,41 +55,51 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
         if (query.isNotBlank()) {
             shoppingRepository.getShoppingPagingStream(query, sort)
         } else {
-//            Flow.empty()
-            emptyFlow<PagingData<Product>>()
+            emptyFlow()
         }
     }.cachedIn(viewModelScope)
 
-    fun searchArticles(query: String) {
+    fun searchArticles(query: String, userId: String?) {
         _searchQuery.value = query
+        if (!userId.isNullOrBlank() && query.isNotBlank()) {
+            viewModelScope.launch {
+                val searchHistory = SearchHistory(
+                    userId = userId,
+                    searchKeyword = query,
+                    searchedAt = Date(),
+                    resultCount = 0, // Paging3 doesn't provide total count upfront
+                    searchFilters = null,
+                    categoryFilter = null
+                )
+                shoppingRepository.insertSearchHistory(searchHistory)
+            }
+        }
     }
 
     fun setSortOption(sort: String) {
         _sortOption.value = sort
     }
 
-    var articleList = mutableStateOf<SearchResult>(SearchResult(0,0,0, false, emptyList(), "", ""))
+    // For Scrap Screen
+    private val _scrapQuery = MutableStateFlow("")
+    val scrapQuery: StateFlow<String> = _scrapQuery.asStateFlow()
 
-    fun fetchArticles(query: String, display: Int, start: Int, sort: String, default: String = "네이버", userId: String?) {
+    fun wishlistPagingFlow(userId: String): Flow<PagingData<Product>> = _scrapQuery.flatMapLatest { query ->
+        shoppingRepository.getWishlistPagingStream(userId, query)
+    }.cachedIn(viewModelScope)
+
+    fun searchWishlist(query: String) {
+        _scrapQuery.value = query
+    }
+
+    fun deleteWishlistItem(userId: String, productId: Int) {
         viewModelScope.launch {
-            try {
-                val articleQuery =
-                    articleQueryList(if (query == "") default else query, display, start, sort)
-                // 3. 초기화된 repository의 함수 사용
-                val result = shoppingRepository.getArticles(articleQuery)
-                articleList.value = result
-
-                // 검색 기록 저장
-                if (userId != null && query.isNotBlank()) {
-                    shoppingRepository.saveSearchToHistory(userId, articleQuery, result)
-                }
-
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+            val wishlistItem = shoppingRepository.getWishlistByProductId(userId, productId)
+            wishlistItem?.let { wishlistDao.delete(it) }
         }
     }
 
+    // Common
     fun getRecentSearches(userId: String): Flow<List<SearchHistory>> {
         return shoppingRepository.getRecentSearches(userId)
     }
@@ -115,24 +124,6 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
     suspend fun getProductById(productId: Int): Product? {
         return productDao.getProductById(productId)
     }
-    // INSERT
-    fun insert(product: Product) {
-        viewModelScope.launch {
-            productDao.insert(product)
-        }
-    }
-
-    fun insert(products: List<Product>) {
-        viewModelScope.launch {
-            productDao.insert(products)
-        }
-    }
-
-    fun insert(wishlist: Wishlist) {
-        viewModelScope.launch {
-            wishlistDao.insert(wishlist)
-        }
-    }
 
     @Transaction
     fun insert(product: Product, currentUser: User) {
@@ -146,12 +137,6 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
                 priorityLevel = 3
             )
             wishlistDao.insert(wishlist)
-        }
-    }
-    // DELETE
-    fun delete(product: Product) {
-        viewModelScope.launch {
-            productDao.delete(product)
         }
     }
 

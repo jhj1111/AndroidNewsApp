@@ -8,9 +8,11 @@ import com.example.andoridnewsapp.BuildConfig
 import com.example.andoridnewsapp.data.local.dao.ProductDao
 import com.example.andoridnewsapp.data.local.dao.SearchHistoryDao
 import com.example.andoridnewsapp.data.local.dao.ShoppingCacheDao
+import com.example.andoridnewsapp.data.local.dao.WishlistDao
 import com.example.andoridnewsapp.data.local.entry.Product
 import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.ShoppingCache
+import com.example.andoridnewsapp.data.local.entry.Wishlist
 import com.example.andoridnewsapp.data.remote.NaverRetrofit
 import com.example.andoridnewsapp.data.remote.ShoppingPagingSource
 import com.example.andoridnewsapp.data.remote.api.ShoppingApi
@@ -34,7 +36,8 @@ class ShoppingRepository(
     private val apiService: ShoppingApi,
     private val shoppingCacheDao: ShoppingCacheDao,
     private val productDao: ProductDao,
-    private val searchHistoryDao: SearchHistoryDao
+    private val searchHistoryDao: SearchHistoryDao,
+    private val wishlistDao: WishlistDao
 ) {
     companion object {
         private const val CACHE_EXPIRATION_MINUTES = 5 * 60 * 1000L    // 5분
@@ -51,11 +54,24 @@ class ShoppingRepository(
         ).flow
     }
 
+    fun getWishlistPagingStream(userId: String, query: String): Flow<PagingData<Product>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = NETWORK_PAGE_SIZE,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { productDao.getWishlistPagingSource(userId, query) }
+        ).flow
+    }
+
+    suspend fun getWishlistByProductId(userId: String, productId: Int): Wishlist? {
+        return wishlistDao.getWishlistByProductId(userId, productId)
+    }
+
     suspend fun getArticles(queryList: articleQueryList): SearchResult {
         // 만료된 캐시 삭제
         shoppingCacheDao.deleteExpiredCashes(System.currentTimeMillis())
 
-        println("queryList: $queryList")
         val cacheKey = generateCacheKey(queryList)
         // 캐시가 있는지 확인
         val cache = shoppingCacheDao.findByKeyword(cacheKey, System.currentTimeMillis())
@@ -64,7 +80,6 @@ class ShoppingRepository(
             println("파서 결과 : ${parseApiResponse(cache.apiResponse)}")
             return parseApiResponse(cache.apiResponse)
         }
-        Log.d("ShoppingRepository", "캐시 없음 ㅇㅇ")
 
         // 캐시가 없거나 만료된 경우 API 호출
         val response = NaverRetrofit.api.getArticles(
@@ -77,7 +92,6 @@ class ShoppingRepository(
             filter = queryList.filter,
             exclude = queryList.exclude,
         )
-        Log.d("ShoppingRepository", "Response: $response")
         // api 결과를 캐시에 저장
         val cacheEntity = ShoppingCache(
             searchKeyword = cacheKey,
@@ -104,6 +118,10 @@ class ShoppingRepository(
 
     fun getRecentSearches(userId: String): Flow<List<SearchHistory>> {
         return searchHistoryDao.getRecentSearches(userId)
+    }
+
+    suspend fun insertSearchHistory(searchHistory: SearchHistory) {
+        searchHistoryDao.insert(searchHistory)
     }
 
     suspend fun deleteSearchHistory(searchHistory: SearchHistory) {

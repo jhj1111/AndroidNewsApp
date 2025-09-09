@@ -59,7 +59,7 @@ fun ShoppingSearchScreen(
     val lazyPagingItems = shoppingSearchViewModel.shoppingPagingFlow.collectAsLazyPagingItems()
 
     LaunchedEffect(query) {
-        shoppingSearchViewModel.searchArticles(query)
+        shoppingSearchViewModel.searchArticles(query, currentUser?.userId)
     }
 
     Scaffold(

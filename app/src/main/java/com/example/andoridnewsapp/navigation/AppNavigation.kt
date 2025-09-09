@@ -75,8 +75,8 @@ fun AppNavigation(
                 navController = navController,
                 userViewModel = userViewModel,
                 shoppingSearchViewModel = shoppingViewModel,
-                onClick = { wishlist ->
-                    shoppingViewModel.delete(wishlist)
+                onDeleteClick = { userId, productId ->
+                    shoppingViewModel.deleteWishlistItem(userId, productId)
                 }
             )
         }

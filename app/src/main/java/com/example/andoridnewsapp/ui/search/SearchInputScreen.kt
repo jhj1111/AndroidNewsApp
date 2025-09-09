@@ -95,7 +95,10 @@ fun SearchInputScreen(
                     label = { Text("검색어를 입력하세요") },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
+                            IconButton(onClick = {
+                                searchQuery = ""
+
+                            }) {
                                 Icon(Icons.Default.Clear, contentDescription = "Clear Search")
                             }
                         }
