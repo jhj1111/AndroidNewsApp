@@ -17,6 +17,7 @@ import com.example.andoridnewsapp.data.repository.articleQueryList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ShoppingViewModel(application: Application) : AndroidViewModel(application) {
@@ -37,6 +38,73 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
 
     var articleList = mutableStateOf<SearchResult>(SearchResult(0, 0, 0, false, emptyList(), "", ""))
         private set
+
+    private val _sortOption = MutableStateFlow("sim")
+    val sortOption: StateFlow<String> = _sortOption.asStateFlow()
+
+    private var currentQuery = ""
+    private var currentStart = 1
+    private val display = 20
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    private val _isLastPage = MutableStateFlow(false)
+    val isLastPage: StateFlow<Boolean> = _isLastPage.asStateFlow()
+
+    fun setSortOption(sort: String) {
+        _sortOption.value = sort
+        searchArticles(currentQuery, userId = null)
+    }
+
+    fun searchArticles(query: String, userId: String?) {
+        currentQuery = query
+        currentStart = 1
+        _isLastPage.value = false
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                val articleQuery = articleQueryList(if(query=="") "네이버" else query, display, currentStart, _sortOption.value)
+                val result = shoppingRepository.getArticles(articleQuery)
+                articleList.value = result
+                if (result.products.size < display) {
+                    _isLastPage.value = true
+                }
+                if (userId != null && query.isNotBlank()) {
+                    shoppingRepository.saveSearchToHistory(userId, articleQuery, result)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun loadNextPage(userId: String?) {
+        if (_isLoading.value || _isLastPage.value) return
+
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                currentStart += display
+                val articleQuery = articleQueryList(currentQuery, display, currentStart, _sortOption.value)
+                val result = shoppingRepository.getArticles(articleQuery)
+
+                if (result.products.isEmpty()) {
+                    _isLastPage.value = true
+                } else {
+                    val currentProducts = articleList.value.products
+                    val newProducts = currentProducts + result.products
+                    articleList.value = articleList.value.copy(products = newProducts)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
 
     fun fetchArticles(query: String, display: Int, start: Int, sort: String, default: String = "네이버", userId: String?) {
         viewModelScope.launch {

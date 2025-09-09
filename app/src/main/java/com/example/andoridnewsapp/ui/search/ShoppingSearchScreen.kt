@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,8 +14,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -23,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -38,6 +43,8 @@ import com.example.andoridnewsapp.TopBarNav
 import com.example.andoridnewsapp.data.local.entry.Product
 import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.ui.User.UserViewModel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,9 +58,22 @@ fun ShoppingSearchScreen(
 ) {
     val searchedProducts by shoppingSearchViewModel.articleList
     val currentUser by userViewModel.currentUser.collectAsState()
+    val sortOption by shoppingSearchViewModel.sortOption.collectAsState()
+    val isLoading by shoppingSearchViewModel.isLoading.collectAsState()
+    val isLastPage by shoppingSearchViewModel.isLastPage.collectAsState()
+    val lazyListState = rememberLazyListState()
 
-    LaunchedEffect(query) {
-        shoppingSearchViewModel.fetchArticles(query, 10, 1, "sim", userId = currentUser?.userId)
+    LaunchedEffect(query, sortOption) {
+        shoppingSearchViewModel.searchArticles(query, userId = currentUser?.userId)
+    }
+
+    LaunchedEffect(lazyListState) {
+        snapshotFlow { lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
+            .distinctUntilChanged()
+            .filter { it != null && it >= searchedProducts.products.size - 5 && !isLoading && !isLastPage }
+            .collect {
+                shoppingSearchViewModel.loadNextPage(currentUser?.userId)
+            }
     }
 
     Scaffold(
@@ -61,7 +81,7 @@ fun ShoppingSearchScreen(
             TopBarNav(
                 navController = navController,
                 userViewModel = userViewModel,
-                topBarTitle = "'${query}' 검색 결과"
+                topBarTitle = "쇼핑 검색"
             )
         },
         modifier = modifier
@@ -69,8 +89,20 @@ fun ShoppingSearchScreen(
         Column(modifier = Modifier
             .padding(innerPadding)
             .fillMaxSize()) {
+            Text(
+                text = "'${query}' 검색 결과",
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(8.dp),
+                maxLines = 1,
+            )
+            SortOptions(
+                selectedSort = sortOption,
+                onSortSelected = { newSort ->
+                    shoppingSearchViewModel.setSortOption(newSort)
+                }
+            )
             Box(modifier = Modifier.weight(1f)) {
-                if (searchedProducts.products.isEmpty()) {
+                if (searchedProducts.products.isEmpty() && !isLoading) {
                     Text(
                         "검색 결과가 없습니다.",
                         modifier = Modifier
@@ -80,6 +112,7 @@ fun ShoppingSearchScreen(
                     )
                 } else {
                     LazyColumn(
+                        state = lazyListState,
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
@@ -90,12 +123,44 @@ fun ShoppingSearchScreen(
                         ) { searchedItem ->
                             SearcedItem(article = searchedItem, currentUser = currentUser, onClick = onClick)
                         }
+                        if (isLoading) {
+                            item {
+                                Box(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
     }
 }
+
+@Composable
+fun SortOptions(selectedSort: String, onSortSelected: (String) -> Unit) {
+    val sortOptions = mapOf(
+        "sim" to "관련도순",
+        "date" to "날짜순",
+        "asc" to "가격낮은순",
+        "desc" to "가격높은순"
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        sortOptions.forEach { (key, value) ->
+            if (key != "desc")
+            Button(
+                onClick = { onSortSelected(key) },
+                enabled = selectedSort != key
+            ) {
+                Text(value)
+            }
+        }
+    }
+}
+
 
 @Composable
 fun SearcedItem(article: Product, currentUser: User?, onClick: (Product, User?) -> Unit) { // ItemsDto는 API 응답의 개별 기사 항목 DTO
