@@ -57,6 +57,8 @@ android {
 
 dependencies {
     val nav_version = "2.7.2"
+    val room_version = "2.6.1"
+    val paging_version = "3.2.1"
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -82,16 +84,16 @@ dependencies {
     implementation("androidx.compose.runtime:runtime-livedata:1.8.3")
     // StateFlow
     implementation("androidx.lifecycle:lifecycle-runtime-compose:${nav_version}")
-    // Room 런타임
-    implementation("androidx.room:room-runtime:${nav_version}")
-    // Kotlin 확장/코루틴 지
-    implementation("androidx.room:room-ktx:${nav_version}")
-    // Room 컴파일러
-    ksp("androidx.room:room-compiler:${nav_version}")
+    
+    // Room
+    implementation("androidx.room:room-runtime:$room_version")
+    implementation("androidx.room:room-ktx:$room_version")
+    ksp("androidx.room:room-compiler:$room_version")
+    implementation("androidx.room:room-paging:$room_version")
 
     // Paging 3
-    implementation("androidx.paging:paging-runtime-ktx:3.3.0")
-    implementation("androidx.paging:paging-compose:3.3.0")
+    implementation("androidx.paging:paging-runtime-ktx:$paging_version")
+    implementation("androidx.paging:paging-compose:$paging_version")
 
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")  //Gson 컨버터 추가
