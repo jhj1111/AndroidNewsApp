@@ -26,6 +26,17 @@ interface ProductDao {
     @Query("SELECT * FROM product WHERE brand IN (:brands) OR category1 IN (:categories) ORDER BY created_at DESC LIMIT 20")
     suspend fun getRecommendedProducts(brands: List<String>, categories: List<String>): List<Product>
 
+    @Query("""
+        SELECT p.* FROM Product p
+        JOIN search_click_history sch ON p.product_id = sch.product_id
+        JOIN search_history sh ON sch.search_id = sh.search_id
+        WHERE sh.search_keyword = :query
+        GROUP BY p.product_id
+        ORDER BY COUNT(sch.click_id) DESC
+        LIMIT 10
+    """)
+    suspend fun getMostClickedProductsForQuery(query: String): List<Product>
+
     // Insert
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(product: Product): Long

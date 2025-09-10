@@ -84,6 +84,10 @@ class ShoppingRepository(
         return productDao.getRecommendedProducts(brands, categories)
     }
 
+    suspend fun getMostClickedProductsForQuery(query: String): List<Product> {
+        return productDao.getMostClickedProductsForQuery(query)
+    }
+
     suspend fun getArticles(queryList: articleQueryList): SearchResult {
         // 만료된 캐시 삭제
         shoppingCacheDao.deleteExpiredCashes(System.currentTimeMillis())

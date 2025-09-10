@@ -47,6 +47,10 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
     private val _recommendedProducts = MutableStateFlow<List<Product>>(emptyList())
     val recommendedProducts: StateFlow<List<Product>> = _recommendedProducts.asStateFlow()
 
+    // For Related Products
+    private val _relatedProducts = MutableStateFlow<List<Product>>(emptyList())
+    val relatedProducts: StateFlow<List<Product>> = _relatedProducts.asStateFlow()
+
     // For API Search Screen
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
@@ -98,9 +102,16 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun fetchRelatedProducts(query: String) {
+        viewModelScope.launch {
+            _relatedProducts.value = shoppingRepository.getMostClickedProductsForQuery(query)
+        }
+    }
+
     suspend fun searchArticles(query: String, userId: String?): Long? {
         _searchQuery.value = query
         _userId.value = userId
+        fetchRelatedProducts(query)
         if (!userId.isNullOrBlank() && query.isNotBlank()) {
             val searchHistory = SearchHistory(
                 userId = userId,
