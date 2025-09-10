@@ -99,6 +99,14 @@ class ShoppingRepository(
         return productDao.getMostClickedProductsForQuery(query)
     }
 
+    suspend fun getNewArrivals(limit: Int): List<Product> {
+        return productDao.getNewArrivals(limit)
+    }
+
+    suspend fun getWishlistProducts(userId: String, limit: Int): List<Product> {
+        return productDao.getWishlistProducts(userId, limit)
+    }
+
     suspend fun getArticles(queryList: articleQueryList): SearchResult {
         // 만료된 캐시 삭제
         shoppingCacheDao.deleteExpiredCashes(System.currentTimeMillis())

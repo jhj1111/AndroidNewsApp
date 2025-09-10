@@ -3,18 +3,16 @@ package com.example.andoridnewsapp.ui.home
 import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -40,11 +38,16 @@ fun HomeScreen(
 ) {
     val currentUser by userViewModel.currentUser.collectAsState()
     val recommendedProducts by shoppingViewModel.recommendedProducts.collectAsState()
+    val wishlistProducts by shoppingViewModel.wishlistProducts.collectAsState()
+    val generalRecommendedProducts by shoppingViewModel.generalRecommendedProducts.collectAsState()
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(currentUser) {
-        currentUser?.let {
-            shoppingViewModel.fetchRecommendedProducts(it.userId)
+        if (currentUser != null) {
+            shoppingViewModel.fetchRecommendedProducts(currentUser!!.userId)
+            shoppingViewModel.fetchWishlist(currentUser!!.userId)
+        } else {
+            shoppingViewModel.fetchGeneralRecommendations()
         }
     }
 
@@ -58,16 +61,39 @@ fun HomeScreen(
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
-            if (recommendedProducts.isNotEmpty()) {
-                RecommendedProductsSection(products = recommendedProducts) { product ->
-                    currentUser?.let {
-                        scope.launch {
-                            shoppingViewModel.insert(product, it)
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            if (currentUser == null) {
+                // Logged-out state
+                if (generalRecommendedProducts.isNotEmpty()) {
+                    item {
+                        ProductSection(title = "새로 들어온 상품", products = generalRecommendedProducts) {}
+                    }
+                }
+            } else {
+                // Logged-in state
+                if (wishlistProducts.isNotEmpty()) {
+                    item {
+                        ProductSection(title = "내가 찜한 상품", products = wishlistProducts) { product ->
+                            scope.launch {
+                                shoppingViewModel.insert(product, currentUser!!)
+                            }
+                        }
+                    }
+                }
+                if (recommendedProducts.isNotEmpty()) {
+                    item {
+                        ProductSection(title = "회원님을 위한 추천 상품", products = recommendedProducts) { product ->
+                            scope.launch {
+                                shoppingViewModel.insert(product, currentUser!!)
+                            }
                         }
                     }
                 }
@@ -77,10 +103,10 @@ fun HomeScreen(
 }
 
 @Composable
-fun RecommendedProductsSection(products: List<Product>, onScrapClick: (Product) -> Unit) {
-    Column(modifier = Modifier.padding(vertical = 16.dp)) {
+fun ProductSection(title: String, products: List<Product>, onScrapClick: (Product) -> Unit) {
+    Column(modifier = Modifier.padding(bottom = 24.dp)) {
         Text(
-            text = "회원님을 위한 추천 상품",
+            text = title,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 16.dp)

@@ -37,6 +37,18 @@ interface ProductDao {
     """)
     suspend fun getMostClickedProductsForQuery(query: String): List<Product>
 
+    @Query("SELECT * FROM product ORDER BY created_at DESC LIMIT :limit")
+    suspend fun getNewArrivals(limit: Int): List<Product>
+
+    @Query("""
+        SELECT p.* FROM product p
+        INNER JOIN wishlist w ON p.product_id = w.product_id
+        WHERE w.user_id = :userId
+        ORDER BY w.added_at DESC
+        LIMIT :limit
+    """)
+    suspend fun getWishlistProducts(userId: String, limit: Int): List<Product>
+
     // Insert
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(product: Product): Long
