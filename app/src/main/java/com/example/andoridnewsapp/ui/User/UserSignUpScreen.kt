@@ -1,28 +1,16 @@
 package com.example.andoridnewsapp.ui.User
 
 import android.util.Log
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.andoridnewsapp.HOME
@@ -31,143 +19,164 @@ import com.example.andoridnewsapp.utils.getHash
 import kotlinx.coroutines.launch
 import java.util.Date
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserSignUpScreen(
     navController: NavHostController,
-    userViewModel: UserViewModel,// 실제 사용 시 ViewModel 주입
+    userViewModel: UserViewModel,
 ) {
-    var currentUser = userViewModel.currentUser.collectAsState().value
-    var isUpdate: Boolean? = null
+    val currentUser by userViewModel.currentUser.collectAsState()
+    val isUpdate = currentUser != null
 
-    var userInfo = remember { mutableMapOf<String, MutableState<String>>() }
-    var userId = remember { mutableStateOf("") }
-    var password = remember { mutableStateOf("") }
-    var nickname = remember { mutableStateOf("") }
-    var email = remember { mutableStateOf("") }
-    var phone = remember { mutableStateOf("") }
-    var address = remember { mutableStateOf("") }
-    userInfo.put("아이디", userId)
-    userInfo.put("비밀번호", password)
-    userInfo.put("닉네임", nickname)
-    userInfo.put("이메일", email)
-    userInfo.put("전화번호", phone)
-    userInfo.put("주소", address)
+    val userId = remember { mutableStateOf("") }
+    val password = remember { mutableStateOf("") }
+    val nickname = remember { mutableStateOf("") }
+    val email = remember { mutableStateOf("") }
+    val phone = remember { mutableStateOf("") }
+    val address = remember { mutableStateOf("") }
 
-    LaunchedEffect(Unit) {
-        if (currentUser != null) {
-            isUpdate = true
-
-            userId.value = currentUser.userId
-            nickname.value = currentUser.nickname
-            email.value = currentUser.email
-            phone.value = currentUser.phone
-            address.value = currentUser.address
-        } else {
-            isUpdate = false
-
-            userId.value = ""
-            password.value = ""
-            nickname.value = ""
-            email.value = ""
-            phone.value = ""
-            address.value = ""
+    LaunchedEffect(currentUser) {
+        currentUser?.let {
+            userId.value = it.userId
+            nickname.value = it.nickname
+            email.value = it.email
+            phone.value = it.phone
+            address.value = it.address
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(title = { Text("회원가입") })
-        }
-    ) { innerPadding ->
-        LazyColumn(
+    Scaffold {
+        innerPadding ->
+        Column(
             modifier = Modifier
-                .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 32.dp)
         ) {
-            userInfo.forEach { (key, value) ->
-                item {
-                    if (key == "아이디") Text("로그인 정보", style = MaterialTheme.typography.titleMedium)
-                    OutlinedTextField(
-                        value = value.value,
-                        onValueChange = { value.value = it },
-                        label = { Text(key) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
-                    if (key == "비밀번호") {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text("사용자 정보")
-                    }
-                }
+            Spacer(modifier = Modifier.height(24.dp))
+
+            IconButton(onClick = { navController.popBackStack() }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
 
-            item {
-                val scope = rememberCoroutineScope()
-                Log.d("UserSignUpScreen", "userId: ${currentUser?.userId}")
-                Button(
-                    onClick = {
-                        val user = if (isUpdate==false) {
-                            val passwordHash = getHash(password.value)
-                            val user = User(
-                                userId = userId.value,
-                                passwordHash = passwordHash,
-                                nickname = nickname.value,
-                                profileImageUrl = "",
-                                email = email.value,
-                                phone = phone.value,
-                                address = address.value,
-                                isActive = true,
-                                updatedAt = Date(),
-                            )
-                            scope.launch {
-                                userViewModel.signUp(user)
-                            }
-                            user
-                        } else {
-                            val passwordHash = getHash(password.value)
-                            val user = currentUser?.copy(
-                                userId = userId.value,
-                                passwordHash = passwordHash,
-                                nickname = nickname.value,
-                                profileImageUrl = "",
-                                email = email.value,
-                                phone = phone.value,
-                                address = address.value,
-                                isActive = true,
-                                updatedAt = Date(),
-                            ) ?: User(
-                                userId = userId.value,
-                                passwordHash = passwordHash,
-                                nickname = nickname.value,
-                                profileImageUrl = "",
-                                email = email.value,
-                                phone = phone.value,
-                                address = address.value,
-                                isActive = true,
-                                updatedAt = Date(),
-                            )
-                            scope.launch {
-                                userViewModel.updateUser(user)
-                            }
-                            user
-                        }
+            Spacer(modifier = Modifier.height(24.dp))
 
-                        userViewModel.updateCurrentUser(user)
-                        navController.navigate(HOME)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp),
-//                    enabled = userId.isNotBlank() && password.isNotBlank() && nickname.isNotBlank() && email.isNotBlank() && phone.isNotBlank() && address.isNotBlank()
-                    enabled = userInfo.values.all { it.value.isNotBlank() }
-                ) {
-                    val text = if (isUpdate == true) "수정하기" else "가입하기"
-                    Text(text)
-                }
+            Text(
+                text = if (isUpdate) "내 정보 수정" else "회원가입",
+                style = MaterialTheme.typography.headlineLarge
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            // 로그인 정보
+            Text("로그인 정보", style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedTextField(
+                value = userId.value,
+                onValueChange = { userId.value = it },
+                label = { Text("아이디") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                enabled = !isUpdate // 아이디는 수정 불가
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedTextField(
+                value = password.value,
+                onValueChange = { password.value = it },
+                label = { Text("비밀번호") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation()
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // 사용자 정보
+            Text("사용자 정보", style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedTextField(
+                value = nickname.value,
+                onValueChange = { nickname.value = it },
+                label = { Text("닉네임") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedTextField(
+                value = email.value,
+                onValueChange = { email.value = it },
+                label = { Text("이메일") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedTextField(
+                value = phone.value,
+                onValueChange = { phone.value = it },
+                label = { Text("전화번호") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedTextField(
+                value = address.value,
+                onValueChange = { address.value = it },
+                label = { Text("주소") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            val scope = rememberCoroutineScope()
+            Button(
+                onClick = {
+                    val userToSave = if (!isUpdate) {
+                        User(
+                            userId = userId.value,
+                            passwordHash = getHash(password.value),
+                            nickname = nickname.value,
+                            profileImageUrl = "",
+                            email = email.value,
+                            phone = phone.value,
+                            address = address.value,
+                            isActive = true,
+                            updatedAt = Date(),
+                        )
+                    } else {
+                        currentUser!!.copy(
+                            passwordHash = if(password.value.isNotEmpty()) getHash(password.value) else currentUser!!.passwordHash,
+                            nickname = nickname.value,
+                            email = email.value,
+                            phone = phone.value,
+                            address = address.value,
+                            updatedAt = Date(),
+                        )
+                    }
+
+                    scope.launch {
+                        if (isUpdate) {
+                            userViewModel.updateUser(userToSave)
+                        } else {
+                            userViewModel.signUp(userToSave)
+                        }
+                        userViewModel.updateCurrentUser(userToSave)
+                        navController.navigate(HOME) {
+                            popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                        }
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .padding(vertical = 8.dp),
+                enabled = userId.value.isNotBlank() && password.value.isNotBlank() && nickname.value.isNotBlank() && email.value.isNotBlank()
+            ) {
+                Text(
+                    text = if (isUpdate) "수정하기" else "가입하기",
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
         }
     }

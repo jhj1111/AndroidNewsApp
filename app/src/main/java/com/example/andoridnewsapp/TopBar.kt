@@ -1,21 +1,28 @@
 package com.example.andoridnewsapp
 
-import android.util.Log
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.andoridnewsapp.ui.User.UserViewModel
 
@@ -26,37 +33,42 @@ fun TopBarNav(
     userViewModel: UserViewModel,
     topBarTitle: String,
 ) {
-    val currentUser = userViewModel.currentUser.collectAsState()
-    val currentUserNickname = currentUser.value?.nickname ?: "Guest"
-    Log.d("TopBarNav", "currentUserNickname: $currentUserNickname")
+    val currentUser by userViewModel.currentUser.collectAsState()
 
     TopAppBar(
-        title = { Text(topBarTitle) },
+        title = {
+            Text(
+                text = topBarTitle.ifEmpty { "새싹 쇼핑몰" },
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+        },
         actions = {
-            Row {
-                Text(currentUserNickname, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
                 IconButton(onClick = { navController.navigate(SEARCH_INPUT_SCREEN) }) {
-                    Image(Icons.Filled.Search, contentDescription = "Search")
+                    Icon(Icons.Outlined.Search, contentDescription = "Search")
                 }
 
-                IconButton(onClick = {
-                    if (currentUserNickname == "Guest") {
-                        navController.navigate(LOGIN_SCREEN_ROOT)
-                    } else {
-                        userViewModel.logout()
-                        navController.popBackStack()
-                        navController.navigate(HOME)
-                    }
+                IconButton(onClick = { navController.navigate(SCRAP_ROOT) }) {
+                    Icon(Icons.Outlined.BookmarkBorder, contentDescription = "Scrap")
                 }
-                ) {
-                    Image(if (currentUserNickname=="Guest") Icons.Filled.Person else Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Login")
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                if (currentUser == null) {
+                    TextButton(onClick = { navController.navigate(LOGIN_SCREEN_ROOT) }) {
+                        Text("로그인", fontWeight = FontWeight.Bold)
+                    }
+                } else {
+                    IconButton(onClick = { navController.navigate(USER_INFO_ROOT) }) {
+                        Icon(Icons.Outlined.PersonOutline, contentDescription = "User Info")
+                    }
                 }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            titleContentColor = MaterialTheme.colorScheme.primary
+            containerColor = MaterialTheme.colorScheme.surface
         )
     )
 }

@@ -4,10 +4,14 @@ import android.content.Intent
 import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -15,6 +19,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -24,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -84,7 +90,7 @@ fun ShoppingSearchScreen(
             Text(
                 text = "'${query}' 검색 결과",
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(start = 16.dp),
+                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
                 maxLines = 1,
             )
             SortOptions(
@@ -93,13 +99,16 @@ fun ShoppingSearchScreen(
                     shoppingSearchViewModel.setSortOption(newSort)
                 }
             )
-            LazyColumn(
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (relatedProducts.isNotEmpty()) {
-                    item {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         RelatedProductsSection(products = relatedProducts)
                     }
                 }
@@ -110,41 +119,38 @@ fun ShoppingSearchScreen(
                 ) { index ->
                     val item = lazyPagingItems[index]
                     if (item != null) {
-                        SearcedItem(
-                            article = item,
-                            currentUser = currentUser,
-                            onClick = { product, user ->
-                                scope.launch {
-                                    val productId = if (user != null) shoppingSearchViewModel.insert(product, user) else null
+                        ProductCard(product = item) { product ->
+                            scope.launch {
+                                val user = currentUser
+                                val productId = if (user != null) shoppingSearchViewModel.insert(product, user) else null
 
-                                    Log.d("ShoppingSearchScreen", "onClick currentSearchId: ${currentSearchId.value}")
-                                    Log.d("ShoppingSearchScreen", "onClick product: ${product.productId}")
-                                    currentSearchId.value?.let { searchId ->
-                                        if (productId != null && user != null) {
-                                            shoppingSearchViewModel.recordSearchClick(
-                                                searchId.toInt(),
-                                                productId.toInt(),
-                                                user.userId
-                                            )
-                                        }
+                                Log.d("ShoppingSearchScreen", "onClick currentSearchId: ${currentSearchId.value}")
+                                Log.d("ShoppingSearchScreen", "onClick product: ${product.productId}")
+                                currentSearchId.value?.let { searchId ->
+                                    if (productId != null && user != null) {
+                                        shoppingSearchViewModel.recordSearchClick(
+                                            searchId.toInt(),
+                                            productId.toInt(),
+                                            user.userId
+                                        )
                                     }
                                 }
                             }
-                        )
+                        }
                     }
                 }
 
                 lazyPagingItems.loadState.apply {
                     when {
                         refresh is LoadState.Loading -> {
-                            item {
-                                Box(modifier = Modifier.fillParentMaxSize()) {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                Box(modifier = Modifier.fillMaxSize().padding(vertical = 56.dp)) {
                                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                                 }
                             }
                         }
                         append is LoadState.Loading -> {
-                            item {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -155,14 +161,14 @@ fun ShoppingSearchScreen(
                             }
                         }
                         refresh is LoadState.Error -> {
-                            item { Text("Error: ${(refresh as LoadState.Error).error.message}") }
+                            item(span = { GridItemSpan(maxLineSpan) }) { Text("Error: ${(refresh as LoadState.Error).error.message}") }
                         }
                         append is LoadState.Error -> {
-                            item { Text("Error: ${(append as LoadState.Error).error.message}") }
+                            item(span = { GridItemSpan(maxLineSpan) }) { Text("Error: ${(append as LoadState.Error).error.message}") }
                         }
                         refresh is LoadState.NotLoading && lazyPagingItems.itemCount == 0 -> {
-                            item {
-                                Box(modifier = Modifier.fillParentMaxSize()) {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                Box(modifier = Modifier.fillMaxSize().padding(vertical = 56.dp)) {
                                     Text("검색 결과가 없습니다.", modifier = Modifier.align(Alignment.Center))
                                 }
                             }
@@ -170,28 +176,24 @@ fun ShoppingSearchScreen(
                     }
                 }
             }
-
-
         }
     }
 }
 
 @Composable
 fun RelatedProductsSection(products: List<Product>) {
-
     Column(modifier = Modifier.padding(vertical = 16.dp)) {
         Text(
             text = "이 검색어로 많이 본 상품",
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(horizontal = 16.dp)
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 16.dp)
         )
-        Spacer(modifier = Modifier.height(16.dp))
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(products) { product ->
-                ProductCard(product = product)
+                ProductCard(product = product) {}
             }
         }
     }
@@ -203,73 +205,22 @@ fun SortOptions(selectedSort: String, onSortSelected: (String) -> Unit) {
         "sim" to "관련도순",
         "date" to "날짜순",
         "asc" to "가격낮은순",
-//        "desc" to "가격높은순"
+        "desc" to "가격높은순"
     )
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         sortOptions.forEach { (key, value) ->
-            Button(
+            TextButton(
                 onClick = { onSortSelected(key) },
-                enabled = selectedSort != key
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = if (selectedSort == key) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                )
             ) {
-                Text(value)
+                Text(value, fontWeight = if (selectedSort == key) FontWeight.Bold else FontWeight.Normal)
             }
-        }
-    }
-}
-
-
-@Composable
-fun SearcedItem(article: Product, currentUser: User?, onClick: (Product, User?) -> Unit) { // ItemsDto는 API 응답의 개별 기사 항목 DTO
-    val context = LocalContext.current
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                article.link.let { url ->
-                    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-                    context.startActivity(intent)
-                }
-            },
-        onClick = { onClick(article, currentUser) },
-        shape = MaterialTheme.shapes.medium,
-        border = CardDefaults.outlinedCardBorder(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.Start,
-        ) {
-            val title = HtmlCompat.fromHtml(article.title, HtmlCompat.FROM_HTML_MODE_COMPACT).toString()
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            AsyncImage(
-                model = article.image,
-                contentDescription = title, // 접근성을 위해 contentDescription 설정
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp),
-                contentScale = ContentScale.Crop
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "최저가: ${article.lprice}원",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

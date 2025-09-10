@@ -5,9 +5,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBox
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -18,7 +26,6 @@ import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.example.andoridnewsapp.TopBarNav
 import com.example.andoridnewsapp.data.local.entry.Product
-import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.ui.User.UserViewModel
 import com.example.andoridnewsapp.ui.search.ShoppingViewModel
 import kotlinx.coroutines.launch
@@ -33,6 +40,7 @@ fun HomeScreen(
 ) {
     val currentUser by userViewModel.currentUser.collectAsState()
     val recommendedProducts by shoppingViewModel.recommendedProducts.collectAsState()
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(currentUser) {
         currentUser?.let {
@@ -45,9 +53,10 @@ fun HomeScreen(
             TopBarNav(
                 navController = navController,
                 userViewModel = userViewModel,
-                topBarTitle = "쇼핑 검색 앱"
+                topBarTitle = ""
             )
         },
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -55,42 +64,47 @@ fun HomeScreen(
                 .fillMaxSize()
         ) {
             if (recommendedProducts.isNotEmpty()) {
-                RecommendedProductsSection(products = recommendedProducts)
-            }
-            // You can add more content to the home screen here
-            Box(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-                Text(text = "Home Screen Content")
+                RecommendedProductsSection(products = recommendedProducts) { product ->
+                    currentUser?.let {
+                        scope.launch {
+                            shoppingViewModel.insert(product, it)
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-fun RecommendedProductsSection(products: List<Product>) {
+fun RecommendedProductsSection(products: List<Product>, onScrapClick: (Product) -> Unit) {
     Column(modifier = Modifier.padding(vertical = 16.dp)) {
         Text(
             text = "회원님을 위한 추천 상품",
             style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(products) { product ->
-                ProductCard(product = product)
+                ProductCard(product = product, onScrapClick = onScrapClick)
             }
         }
     }
 }
 
 @Composable
-fun ProductCard(product: Product) {
+fun ProductCard(product: Product, onScrapClick: (Product) -> Unit) {
     val context = LocalContext.current
+    var isScrapped by remember { mutableStateOf(false) } // In a real app, this would come from a ViewModel
+
     Card(
         modifier = Modifier
-            .width(180.dp)
+            .width(160.dp)
             .clickable {
                 product.link.let { url ->
                     val intent = Intent(Intent.ACTION_VIEW, url.toUri())
@@ -98,31 +112,46 @@ fun ProductCard(product: Product) {
                 }
             },
         shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column {
+        Box(modifier = Modifier.height(160.dp)) {
             AsyncImage(
                 model = product.image,
                 contentDescription = product.title,
-                modifier = Modifier
-                    .height(120.dp)
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                    text = product.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "${product.lprice}원",
-                    style = MaterialTheme.typography.bodyMedium
+            IconButton(
+                onClick = {
+                    isScrapped = !isScrapped
+                    onScrapClick(product)
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(8.dp)
+            ) {
+                Icon(
+                    imageVector = if (isScrapped) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                    contentDescription = "Scrap",
+                    tint = if (isScrapped) MaterialTheme.colorScheme.primary else Color.White
                 )
             }
+        }
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(
+                text = product.title,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                fontWeight = FontWeight.Normal
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "${product.lprice}원",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }

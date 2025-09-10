@@ -7,9 +7,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddShoppingCart
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -57,12 +60,14 @@ fun MainScreen(
 //            icon = Icons.Filled.Search,
 //        ),
         BottomNavigationItem(
-            label = USER_INFO_ROOT,
-            icon = Icons.Filled.Info,
+            label = "찜목록",
+            icon = Icons.Filled.AddShoppingCart,
+            route = ARTICLE_SCRAP_ROOT
         ),
         BottomNavigationItem(
-            label = ARTICLE_SCRAP_ROOT,
-            icon = Icons.Filled.Menu,
+            label = "회원정보",
+            icon = Icons.Filled.Person,
+            route = USER_INFO_ROOT
         )
     )
 

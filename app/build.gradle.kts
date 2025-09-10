@@ -76,6 +76,8 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
+    // Thema
+    implementation("androidx.compose.material:material-icons-extended-android:1.6.8")
     // Navigation
     implementation("androidx.navigation:navigation-compose:${nav_version}")
     // ViewModel

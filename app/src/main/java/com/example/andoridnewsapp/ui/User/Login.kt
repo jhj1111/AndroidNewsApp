@@ -1,27 +1,19 @@
 package com.example.andoridnewsapp.ui.User
 
 import android.util.Log
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.andoridnewsapp.HOME
@@ -32,30 +24,29 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogInScreen(
-    userViewModel: UserViewModel, // Added LogInViewModel parameter
-    navController: NavHostController, // Removed default rememberNavController, as it's passed from NavHost
-    modifier: Modifier = Modifier, // Keep the modifier parameter
+    userViewModel: UserViewModel,
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
     val userId = remember { mutableStateOf("") }
     val password = remember { mutableStateOf("") }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(), // Apply the passed modifier
-        topBar = { TopAppBar(title = { Text("로그인") }) }, // Changed title to "로그인"
-        // Removed contentColor = Color.Yellow for a more standard appearance
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.surface
     ) { innerPadding ->
         Column(
             modifier = Modifier
-                .padding(innerPadding) // Apply innerPadding from Scaffold
-                .padding(16.dp) // Add overall padding for the content
+                .padding(innerPadding)
+                .padding(horizontal = 32.dp)
                 .fillMaxSize(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("로그인", style = MaterialTheme.typography.headlineSmall)
+            Text("로그인", style = MaterialTheme.typography.headlineLarge)
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(48.dp))
 
             OutlinedTextField(
                 value = userId.value,
@@ -72,11 +63,13 @@ fun LogInScreen(
                 onValueChange = { newPassword -> password.value = newPassword },
                 label = { Text("비밀번호") },
                 singleLine = true,
-                visualTransformation = PasswordVisualTransformation(), // Hides password characters
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(48.dp))
+
             Button(
                 onClick = {
                     scope.launch {
@@ -86,38 +79,36 @@ fun LogInScreen(
 
                             userViewModel.updateCurrentUser(currentUser)
                             navController.navigate(HOME) {
-                                // Optional: Clear back stack up to home if login is successful
                                 popUpTo(navController.graph.startDestinationId) {
                                     inclusive = true
                                 }
-                                launchSingleTop = true // Avoid multiple copies of home screen
+                                launchSingleTop = true
                             }
                         }
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                shape = MaterialTheme.shapes.medium
             ) {
-                Text("로그인")
+                Text("로그인", style = MaterialTheme.typography.titleMedium)
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            Button(
-                onClick = {
-                    navController.navigate(User_SignUp_ROOT)
-                },
-                modifier = Modifier.fillMaxWidth()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("회원가입")
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = {
-                    navController.popBackStack()
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("돌아가기")
+                TextButton(onClick = { navController.navigate(User_SignUp_ROOT) }) {
+                    Text("회원가입")
+                }
+                Spacer(modifier = Modifier.width(16.dp))
+                Text("|", color = Color.Gray)
+                Spacer(modifier = Modifier.width(16.dp))
+                TextButton(onClick = { navController.popBackStack() }) {
+                    Text("돌아가기")
+                }
             }
         }
     }

@@ -1,23 +1,16 @@
 package com.example.andoridnewsapp.ui.User
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.andoridnewsapp.HOME
@@ -29,64 +22,75 @@ fun UserInfo(
     navController: NavHostController,
     userViewModel: UserViewModel,
 ) {
-    val currentUser = userViewModel.currentUser.collectAsState().value
-    var userInfo = remember { mutableMapOf<String, MutableState<String>>() }
+    val currentUser by userViewModel.currentUser.collectAsState()
 
-    userInfo.put("아이디", remember { mutableStateOf(currentUser?.userId ?: "") })
-    userInfo.put("비밀번호", remember { mutableStateOf("") })
-    userInfo.put("닉네임", remember { mutableStateOf(currentUser?.nickname ?: "") })
-    userInfo.put("이메일", remember { mutableStateOf(currentUser?.email ?: "") })
-    userInfo.put("전화번호", remember { mutableStateOf(currentUser?.phone ?: "") })
-    userInfo.put("주소", remember { mutableStateOf(currentUser?.address ?: "") })
-    userInfo.put("생성일자", remember { mutableStateOf(currentUser?.createdAt?.toString() ?: "") })
-    userInfo.put("수정일자", remember { mutableStateOf(currentUser?.updatedAt?.toString() ?: "") })
-
-    Scaffold(
-        topBar = {
-            TopAppBar(title = { Text("회원 정보") })
-        }
-    ) { innerPadding ->
+    Scaffold {
+        innerPadding ->
         Column(
             modifier = Modifier
-                .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .fillMaxSize()
         ) {
-            userInfo.forEach { (key, value) ->
-                if (key == "아이디") Text("로그인 정보")
-                Text("${key} : ${value.value}")
-                if (key == "비밀번호") {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text("사용자 정보")
-                }
+            IconButton(onClick = { navController.popBackStack() }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            Row() {
-                Button(onClick = {
-                    userViewModel.logout()
-                    navController.navigate(HOME)
-                }
-                ) {
-                    Text("로그아웃")
-                }
-                Spacer(modifier = Modifier.weight(1f))
-                Button(onClick = {
-                    navController.navigate(User_SignUp_ROOT)
-                }
-                ) {
-                    Text("회원 정보 수정")
-                }
-                Spacer(modifier = Modifier.weight(1f))
-                Button(onClick = {
-                    userViewModel.deleteUser(currentUser!!)
-                    userViewModel.logout()
-                    navController.navigate(HOME)
-                }
-                ) {
-                    Text("회원 탈퇴")
+
+            currentUser?.let {
+                user ->
+                Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Text(text = "내 정보", style = MaterialTheme.typography.headlineLarge)
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    InfoRow(label = "아이디", value = user.userId)
+                    InfoRow(label = "닉네임", value = user.nickname)
+                    InfoRow(label = "이메일", value = user.email)
+                    InfoRow(label = "전화번호", value = user.phone)
+                    InfoRow(label = "주소", value = user.address)
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    Button(
+                        onClick = { navController.navigate(User_SignUp_ROOT) },
+                        modifier = Modifier.fillMaxWidth().height(50.dp)
+                    ) {
+                        Text("내 정보 수정", style = MaterialTheme.typography.titleMedium)
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                        TextButton(onClick = {
+                            userViewModel.logout()
+                            navController.navigate(HOME) {
+                                popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                            }
+                        }) {
+                            Text("로그아웃")
+                        }
+                        Text("|", color = Color.Gray)
+                        TextButton(onClick = {
+                            userViewModel.deleteUser(user)
+                            userViewModel.logout()
+                            navController.navigate(HOME) {
+                                popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                            }
+                        }) {
+                            Text("회원탈퇴", color = Color.Gray)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
         }
+    }
+}
+
+@Composable
+fun InfoRow(label: String, value: String) {
+    Column(modifier = Modifier.padding(vertical = 12.dp)) {
+        Text(text = label, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(text = value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+        Spacer(modifier = Modifier.height(12.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.secondary)
     }
 }
