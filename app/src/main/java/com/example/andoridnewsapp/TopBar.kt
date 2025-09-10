@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ExitToApp
+import androidx.compose.material.icons.outlined.BackHand
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.ExitToApp
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,6 +49,7 @@ fun TopBarNav(
         },
         actions = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
+                Text(currentUser?.nickname ?: "Guest")
                 IconButton(onClick = { navController.navigate(SEARCH_INPUT_SCREEN) }) {
                     Icon(Icons.Outlined.Search, contentDescription = "Search")
                 }
@@ -61,8 +65,8 @@ fun TopBarNav(
                         Text("로그인", fontWeight = FontWeight.Bold)
                     }
                 } else {
-                    IconButton(onClick = { navController.navigate(USER_INFO_ROOT) }) {
-                        Icon(Icons.Outlined.PersonOutline, contentDescription = "User Info")
+                    IconButton(onClick = { userViewModel.logout(); navController.navigate(HOME) }) {
+                        Icon(Icons.AutoMirrored.Outlined.ExitToApp, contentDescription = "User Info")
                     }
                 }
             }

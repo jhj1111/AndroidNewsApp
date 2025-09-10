@@ -1,9 +1,11 @@
 package com.example.andoridnewsapp.ui.camera
 
+import android.graphics.Rect
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
@@ -23,7 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
+import com.example.andoridnewsapp.utils.ObjectDetectorHelper
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -47,6 +49,14 @@ fun CameraScreen() {
         val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
         var previewUseCase by remember { mutableStateOf<Preview?>(null) }
         val imageCaptureUseCase = remember { ImageCapture.Builder().build() }
+        var boundingBoxes by remember { mutableStateOf<List<Rect>>(emptyList()) }
+        val objectDetectorHelper = remember { ObjectDetectorHelper { boundingBoxes = it } }
+        val imageAnalysisUseCase = remember {
+            ImageAnalysis.Builder()
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .build()
+                .also { it.setAnalyzer(Executors.newSingleThreadExecutor(), objectDetectorHelper) }
+        }
 
         Box(modifier = Modifier.fillMaxSize()) {
             AndroidView(
@@ -59,6 +69,8 @@ fun CameraScreen() {
                 },
                 modifier = Modifier.fillMaxSize(),
             )
+
+            BoundingBoxOverlay(boundingBoxes = boundingBoxes)
 
             IconButton(
                 onClick = {
@@ -91,7 +103,8 @@ fun CameraScreen() {
                     lifecycleOwner,
                     CameraSelector.DEFAULT_BACK_CAMERA,
                     previewUseCase,
-                    imageCaptureUseCase
+                    imageCaptureUseCase,
+                    imageAnalysisUseCase
                 )
             } catch (e: Exception) {
                 Log.e("CameraScreen", "Use case binding failed", e)
