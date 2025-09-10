@@ -3,8 +3,7 @@ package com.example.andoridnewsapp.ui.search
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
+import androidx.paging.*
 import androidx.room.Transaction
 import com.example.andoridnewsapp.data.local.ShoppingDatabase
 import com.example.andoridnewsapp.data.local.entry.Product
@@ -13,6 +12,7 @@ import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.data.local.entry.Wishlist
 import com.example.andoridnewsapp.data.remote.NaverRetrofit
+import com.example.andoridnewsapp.data.remote.ReorderingPagingSource
 import com.example.andoridnewsapp.data.repository.ShoppingRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import java.util.Date
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalPagingApi::class)
 class ShoppingViewModel(application: Application) : AndroidViewModel(application) {
     private val database = ShoppingDatabase.getInstance(application)
     private val productDao = database.productDao()
@@ -43,27 +43,64 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
         searchClickHistoryDao = searchClickHistoryDao
     )
 
+    // For Recommended Products
+    private val _recommendedProducts = MutableStateFlow<List<Product>>(emptyList())
+    val recommendedProducts: StateFlow<List<Product>> = _recommendedProducts.asStateFlow()
+
     // For API Search Screen
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
     private val _sortOption = MutableStateFlow("sim")
     val sortOption: StateFlow<String> = _sortOption.asStateFlow()
+    private val _userId = MutableStateFlow<String?>(null)
 
     val shoppingPagingFlow: Flow<PagingData<Product>> = combine(
         _searchQuery,
-        _sortOption
-    ) { query, sort ->
-        Pair(query, sort)
-    }.flatMapLatest { (query, sort) ->
+        _sortOption,
+        _userId
+    ) { query, sort, userId ->
+        Triple(query, sort, userId)
+    }.flatMapLatest { (query, sort, userId) ->
         if (query.isNotBlank()) {
-            shoppingRepository.getShoppingPagingStream(query, sort)
+            if (userId == null) {
+                shoppingRepository.getShoppingPagingStream(query, sort)
+            } else {
+                val preferences = shoppingRepository.getTopUserPreferences(userId)
+                if (preferences.isEmpty()) {
+                    shoppingRepository.getShoppingPagingStream(query, sort)
+                } else {
+                    Pager(
+                        config = PagingConfig(pageSize = 20, enablePlaceholders = false),
+                        pagingSourceFactory = {
+                            ReorderingPagingSource(
+                                shoppingApi = NaverRetrofit.api,
+                                query = query,
+                                sort = sort,
+                                preferences = preferences
+                            )
+                        }
+                    ).flow
+                }
+            }
         } else {
             emptyFlow()
         }
     }.cachedIn(viewModelScope)
 
+    fun fetchRecommendedProducts(userId: String) {
+        viewModelScope.launch {
+            val preferences = shoppingRepository.getTopUserPreferences(userId)
+            if (preferences.isNotEmpty()) {
+                val brands = preferences.mapNotNull { it.brand }
+                val categories = preferences.mapNotNull { it.category1 }
+                _recommendedProducts.value = shoppingRepository.getRecommendedProducts(brands, categories)
+            }
+        }
+    }
+
     suspend fun searchArticles(query: String, userId: String?): Long? {
         _searchQuery.value = query
+        _userId.value = userId
         if (!userId.isNullOrBlank() && query.isNotBlank()) {
             val searchHistory = SearchHistory(
                 userId = userId,

@@ -23,6 +23,9 @@ interface ProductDao {
     """)
     fun getWishlistPagingSource(userId: String, query: String): PagingSource<Int, Product>
 
+    @Query("SELECT * FROM product WHERE brand IN (:brands) OR category1 IN (:categories) ORDER BY created_at DESC LIMIT 20")
+    suspend fun getRecommendedProducts(brands: List<String>, categories: List<String>): List<Product>
+
     // Insert
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(product: Product): Long

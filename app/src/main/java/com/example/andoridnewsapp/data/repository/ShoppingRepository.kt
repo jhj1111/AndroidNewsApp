@@ -15,6 +15,7 @@ import com.example.andoridnewsapp.data.local.entry.SearchClickHistory
 import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.ShoppingCache
 import com.example.andoridnewsapp.data.local.entry.Wishlist
+import com.example.andoridnewsapp.data.local.entry.UserPreference
 import com.example.andoridnewsapp.data.remote.NaverRetrofit
 import com.example.andoridnewsapp.data.remote.ShoppingPagingSource
 import com.example.andoridnewsapp.data.remote.api.ShoppingApi
@@ -73,6 +74,14 @@ class ShoppingRepository(
 
     suspend fun insertSearchClickHistory(searchClickHistory: SearchClickHistory) {
         searchClickHistoryDao.insert(searchClickHistory)
+    }
+
+    suspend fun getTopUserPreferences(userId: String): List<UserPreference> {
+        return searchClickHistoryDao.getTopUserPreferences(userId)
+    }
+
+    suspend fun getRecommendedProducts(brands: List<String>, categories: List<String>): List<Product> {
+        return productDao.getRecommendedProducts(brands, categories)
     }
 
     suspend fun getArticles(queryList: articleQueryList): SearchResult {
