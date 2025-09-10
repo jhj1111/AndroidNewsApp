@@ -59,6 +59,7 @@ dependencies {
     val nav_version = "2.7.2"
     val room_version = "2.6.1"
     val paging_version = "3.2.1"
+    val camerax_version = "1.3.4"
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -88,14 +89,20 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:${nav_version}")
     
     // Room
-    implementation("androidx.room:room-runtime:$room_version")
-    implementation("androidx.room:room-ktx:$room_version")
-    ksp("androidx.room:room-compiler:$room_version")
-    implementation("androidx.room:room-paging:$room_version")
+    implementation("androidx.room:room-runtime:${room_version}")
+    implementation("androidx.room:room-ktx:${room_version}")
+    ksp("androidx.room:room-compiler:${room_version}")
+    implementation("androidx.room:room-paging:${room_version}")
 
     // Paging 3
-    implementation("androidx.paging:paging-runtime-ktx:$paging_version")
-    implementation("androidx.paging:paging-compose:$paging_version")
+    implementation("androidx.paging:paging-runtime-ktx:${paging_version}")
+    implementation("androidx.paging:paging-compose:${paging_version}")
+
+    // CameraX
+    implementation("androidx.camera:camera-core:${camerax_version}")
+    implementation("androidx.camera:camera-camera2:${camerax_version}")
+    implementation("androidx.camera:camera-lifecycle:${camerax_version}")
+    implementation("androidx.camera:camera-view:${camerax_version}")
 
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")  //Gson 컨버터 추가
