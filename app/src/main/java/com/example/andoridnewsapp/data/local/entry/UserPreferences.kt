@@ -26,9 +26,8 @@ data class UserPreferences(
     val preferenceId: Int = 0,
 
     @ColumnInfo(name = "user_id", index = true)
-    val userId: Int,
+    val userId: String,
 
-    // ERD에 따라 카테고리 ID 대신 문자열로 저장
     @ColumnInfo(name = "category1")
     val category1: String?,
 
@@ -41,6 +40,12 @@ data class UserPreferences(
     @ColumnInfo(name = "category4")
     val category4: String?,
 
+    @ColumnInfo(name = "brand")
+    val brand: String?,
+
+    @ColumnInfo(name = "maker")
+    val maker: String?,
+
     @ColumnInfo(name = "min_price")
     val minPrice: Int?,
 
@@ -48,11 +53,28 @@ data class UserPreferences(
     val maxPrice: Int?,
 
     @ColumnInfo(name = "priority_level")
-    val priorityLevel: Int = 3,
+    val priorityLevel: Int = 3, // 1(높음) ~ 5(낮음)
+
+    // 새로운 선호도 필드들
+    @ColumnInfo(name = "preference_type") // 'LIKE', 'DISLIKE', 'NEUTRAL'
+    val preferenceType: String = "LIKE",
+
+    @ColumnInfo(name = "interaction_count") // 해당 선호도와 매칭된 상품 클릭/구매 횟수
+    val interactionCount: Int = 0,
+
+    @ColumnInfo(name = "success_rate") // 클릭률/구매율 (0.0 ~ 1.0)
+    val successRate: Float = 0.0f,
 
     @ColumnInfo(name = "created_at")
     val createdAt: Date,
 
     @ColumnInfo(name = "updated_at")
     val updatedAt: Date
+)
+
+// 3. 상품 점수 계산 데이터 클래스
+data class ProductScore(
+    val product: Product,
+    val score: Float,
+    val reasons: List<String> // 추천 이유
 )

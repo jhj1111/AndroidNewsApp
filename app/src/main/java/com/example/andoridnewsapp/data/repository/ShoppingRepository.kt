@@ -4,17 +4,8 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.example.andoridnewsapp.BuildConfig
-import com.example.andoridnewsapp.data.local.dao.ProductDao
-import com.example.andoridnewsapp.data.local.dao.SearchClickHistoryDao
-import com.example.andoridnewsapp.data.local.dao.SearchHistoryDao
-import com.example.andoridnewsapp.data.local.dao.ShoppingCacheDao
-import com.example.andoridnewsapp.data.local.dao.WishlistDao
-import com.example.andoridnewsapp.data.local.entry.Product
-import com.example.andoridnewsapp.data.local.entry.SearchClickHistory
-import com.example.andoridnewsapp.data.local.entry.SearchHistory
-import com.example.andoridnewsapp.data.local.entry.ShoppingCache
-import com.example.andoridnewsapp.data.local.entry.Wishlist
-import com.example.andoridnewsapp.data.local.entry.UserPreference
+import com.example.andoridnewsapp.data.local.dao.*
+import com.example.andoridnewsapp.data.local.entry.*
 import com.example.andoridnewsapp.data.remote.NaverRetrofit
 import com.example.andoridnewsapp.utils.ShoppingPagingSource
 import com.example.andoridnewsapp.data.remote.api.ShoppingApi
@@ -40,7 +31,8 @@ class ShoppingRepository(
     private val productDao: ProductDao,
     private val searchHistoryDao: SearchHistoryDao,
     private val wishlistDao: WishlistDao,
-    private val searchClickHistoryDao: SearchClickHistoryDao
+    private val searchClickHistoryDao: SearchClickHistoryDao,
+    private val userInteractionDao: UserInteractionDao
 ) {
     companion object {
         private const val CACHE_EXPIRATION_MINUTES = 5 * 60 * 1000L    // 5분
@@ -67,6 +59,10 @@ class ShoppingRepository(
         ).flow
     }
 
+    suspend fun getUserInteractions(userId: String): List<UserInteraction> {
+        return userInteractionDao.getUserInteractions(userId)
+    }
+
     suspend fun getWishlistByProductId(userId: String, productId: Int): Wishlist? {
         return wishlistDao.getWishlistByProductId(userId, productId)
     }
@@ -76,7 +72,23 @@ class ShoppingRepository(
     }
 
     suspend fun getTopUserPreferences(userId: String): List<UserPreference> {
-        return searchClickHistoryDao.getTopUserPreferences(userId)
+        val inferred = searchClickHistoryDao.getInferredPreferences(userId)
+        val now = Date()
+        return inferred.map {
+            UserPreference(
+                category1 = it.category1,
+                category2 = it.category2,
+                category3 = it.category3,
+                category4 = it.category4,
+                brand = it.brand,
+                maker = it.maker,
+                minPrice = null, // Not inferred from clicks
+                maxPrice = null, // Not inferred from clicks
+                interactionCount = it.interactionCount,
+                createdAt = now,
+                updatedAt = now
+            )
+        }
     }
 
     suspend fun getRecommendedProducts(brands: List<String>, categories: List<String>): List<Product> {

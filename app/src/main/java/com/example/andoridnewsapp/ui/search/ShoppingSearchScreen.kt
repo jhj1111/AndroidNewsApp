@@ -120,11 +120,13 @@ fun ShoppingSearchScreen(
                                     Log.d("ShoppingSearchScreen", "onClick currentSearchId: ${currentSearchId.value}")
                                     Log.d("ShoppingSearchScreen", "onClick product: ${product.productId}")
                                     currentSearchId.value?.let { searchId ->
-                                        if (productId != null)
+                                        if (productId != null && user != null) {
                                             shoppingSearchViewModel.recordSearchClick(
                                                 searchId.toInt(),
-                                                productId.toInt()
+                                                productId.toInt(),
+                                                user.userId
                                             )
+                                        }
                                     }
                                 }
                             }

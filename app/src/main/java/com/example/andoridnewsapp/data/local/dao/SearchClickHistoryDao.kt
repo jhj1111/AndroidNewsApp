@@ -5,7 +5,16 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.andoridnewsapp.data.local.entry.SearchClickHistory
-import com.example.andoridnewsapp.data.local.entry.UserPreference
+
+data class InferredPreference(
+    val category1: String?,
+    val category2: String?,
+    val category3: String?,
+    val category4: String?,
+    val brand: String?,
+    val maker: String?,
+    val interactionCount: Int
+)
 
 @Dao
 interface SearchClickHistoryDao {
@@ -13,13 +22,14 @@ interface SearchClickHistoryDao {
     suspend fun insert(searchClickHistory: SearchClickHistory)
 
     @Query("""
-        SELECT p.category1, p.category2, p.brand FROM search_click_history sch
+        SELECT p.category1, p.category2, p.category3, p.category4, p.brand, p.maker, COUNT(sch.click_id) as interactionCount
+        FROM search_click_history sch
         JOIN Product p ON sch.product_id = p.product_id
         JOIN search_history sh ON sch.search_id = sh.search_id
         WHERE sh.user_id = :userId
-        GROUP BY p.category1, p.category2, p.brand
-        ORDER BY COUNT(sch.product_id) DESC
+        GROUP BY p.category1, p.category2, p.category3, p.category4, p.brand, p.maker
+        ORDER BY interactionCount DESC
         LIMIT 10
     """)
-    suspend fun getTopUserPreferences(userId: String): List<UserPreference>
+    suspend fun getInferredPreferences(userId: String): List<InferredPreference>
 }

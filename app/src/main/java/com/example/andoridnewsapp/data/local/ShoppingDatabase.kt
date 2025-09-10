@@ -26,6 +26,8 @@ import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.ShoppingCache
 import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.data.local.entry.UserPreferences
+import com.example.andoridnewsapp.data.local.dao.UserInteractionDao
+import com.example.andoridnewsapp.data.local.entry.UserInteraction
 import com.example.andoridnewsapp.data.local.entry.Wishlist
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,9 +46,10 @@ import kotlinx.coroutines.launch
         ProductAlert::class,
         ShoppingCache::class,
         ProductType::class,
-        SearchClickHistory::class // Added SearchClickHistory
+        SearchClickHistory::class,
+        UserInteraction::class
     ],
-    version = 2, // Incremented version
+    version = 1, // Incremented version
     exportSchema = false
 )
 @TypeConverters(DateConverter::class)
@@ -57,7 +60,8 @@ abstract class ShoppingDatabase : RoomDatabase() {
     abstract fun shoppingCacheDao(): ShoppingCacheDao
     abstract fun productTypeDao(): ProductTypeDao
     abstract fun searchHistoryDao(): SearchHistoryDao
-    abstract fun searchClickHistoryDao(): SearchClickHistoryDao // Added SearchClickHistoryDao
+    abstract fun searchClickHistoryDao(): SearchClickHistoryDao
+    abstract fun userInteractionDao(): UserInteractionDao
 
     companion object {
         @Volatile

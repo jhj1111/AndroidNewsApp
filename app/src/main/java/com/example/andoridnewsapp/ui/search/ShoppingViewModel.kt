@@ -6,11 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.*
 import androidx.room.Transaction
 import com.example.andoridnewsapp.data.local.ShoppingDatabase
-import com.example.andoridnewsapp.data.local.entry.Product
-import com.example.andoridnewsapp.data.local.entry.SearchClickHistory
-import com.example.andoridnewsapp.data.local.entry.SearchHistory
-import com.example.andoridnewsapp.data.local.entry.User
-import com.example.andoridnewsapp.data.local.entry.Wishlist
+import com.example.andoridnewsapp.data.local.entry.*
 import com.example.andoridnewsapp.data.remote.NaverRetrofit
 import com.example.andoridnewsapp.utils.ReorderingPagingSource
 import com.example.andoridnewsapp.data.repository.ShoppingRepository
@@ -33,6 +29,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
     private val shoppingCacheDao = database.shoppingCacheDao()
     private val searchHistoryDao = database.searchHistoryDao()
     private val searchClickHistoryDao = database.searchClickHistoryDao()
+    private val userInteractionDao = database.userInteractionDao()
 
     private val shoppingRepository = ShoppingRepository(
         apiService = NaverRetrofit.api,
@@ -40,7 +37,8 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
         productDao = productDao,
         searchHistoryDao = searchHistoryDao,
         wishlistDao = wishlistDao,
-        searchClickHistoryDao = searchClickHistoryDao
+        searchClickHistoryDao = searchClickHistoryDao,
+        userInteractionDao = userInteractionDao
     )
 
     // For Recommended Products
@@ -70,6 +68,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
                 shoppingRepository.getShoppingPagingStream(query, sort)
             } else {
                 val preferences = shoppingRepository.getTopUserPreferences(userId)
+                val interactions = shoppingRepository.getUserInteractions(userId)
                 if (preferences.isEmpty()) {
                     shoppingRepository.getShoppingPagingStream(query, sort)
                 } else {
@@ -80,7 +79,9 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
                                 shoppingApi = NaverRetrofit.api,
                                 query = query,
                                 sort = sort,
-                                preferences = preferences
+                                preferences = preferences,
+                                userInteractions = interactions,
+                                userId = userId
                             )
                         }
                     ).flow
@@ -126,7 +127,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
         return null
     }
 
-    fun recordSearchClick(searchId: Int, productId: Int) {
+    fun recordSearchClick(searchId: Int, productId: Int, userId: String) {
         viewModelScope.launch {
             val searchClickHistory = SearchClickHistory(
                 searchId = searchId,
@@ -134,6 +135,15 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
                 clickedAt = Date()
             )
             shoppingRepository.insertSearchClickHistory(searchClickHistory)
+
+            val interaction = UserInteraction(
+                userId = userId,
+                productId = productId,
+                interactionType = "CLICK",
+                interactionWeight = 2,
+                interactionTime = Date()
+            )
+            userInteractionDao.insert(interaction)
         }
     }
 
@@ -188,7 +198,6 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
 
     @Transaction
     suspend fun insert(product: Product, currentUser: User): Long {
-//        viewModelScope.launch {
         val productId = productDao.insert(product)
         val wishlist = Wishlist(
             userId = currentUser.userId,
@@ -198,6 +207,17 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
             priorityLevel = 3
         )
         wishlistDao.insert(wishlist)
+
+        // Record purchase interaction
+        val interaction = UserInteraction(
+            userId = currentUser.userId,
+            productId = productId.toInt(),
+            interactionType = "PURCHASE",
+            interactionWeight = 5,
+            interactionTime = Date()
+        )
+        userInteractionDao.insert(interaction)
+
         return productId
     }
 
