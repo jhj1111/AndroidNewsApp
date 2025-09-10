@@ -104,6 +104,9 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:${camerax_version}")
     implementation("androidx.camera:camera-view:${camerax_version}")
 
+    // ML Kit
+    implementation("com.google.mlkit:object-detection:17.0.1")
+
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")  //Gson 컨버터 추가
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.0")
