@@ -1,7 +1,6 @@
 package com.example.andoridnewsapp.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -9,13 +8,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.example.andoridnewsapp.HOME
-import com.example.andoridnewsapp.LOGIN_SCREEN_ROOT
-import com.example.andoridnewsapp.SCRAP_ROOT
-import com.example.andoridnewsapp.SEARCH_INPUT_SCREEN
-import com.example.andoridnewsapp.SHOPPING_SEARCH_RESULT_SCREEN
-import com.example.andoridnewsapp.USER_INFO_ROOT
-import com.example.andoridnewsapp.User_SignUp_ROOT
+import com.example.andoridnewsapp.* 
+import com.example.andoridnewsapp.ui.camera.CameraScreen
 import com.example.andoridnewsapp.ui.home.HomeScreen
 import com.example.andoridnewsapp.ui.User.LogInScreen
 import com.example.andoridnewsapp.ui.User.UserInfo
@@ -80,6 +74,10 @@ fun AppNavigation(
                     shoppingViewModel.deleteWishlistItem(userId, productId)
                 }
             )
+        }
+
+        composable(route = CAMERA_ROOT) {
+            CameraScreen()
         }
 
         composable(route = LOGIN_SCREEN_ROOT) {

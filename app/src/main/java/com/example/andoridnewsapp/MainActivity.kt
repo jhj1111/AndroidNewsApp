@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -55,10 +56,11 @@ fun MainScreen(
             label = HOME,
             icon = Icons.Filled.Home,
         ),
-//        BottomNavigationItem(
-//            label = ARTICLE_SEARCH_ROUTE,
-//            icon = Icons.Filled.Search,
-//        ),
+        BottomNavigationItem(
+            label = "카메라",
+            icon = Icons.Filled.CameraAlt,
+            route = CAMERA_ROOT
+        ),
         BottomNavigationItem(
             label = "찜목록",
             icon = Icons.Filled.AddShoppingCart,
@@ -98,10 +100,10 @@ fun MainScreen(
                         )
                     }
                 }
-            }) {
+            }) { innerPadding ->
             AppNavigation(
                 navController = navController,
-                modifier = Modifier.padding(it),
+                modifier = Modifier.padding(innerPadding),
                 userViewModel = viewModel(),
                 shoppingViewModel = viewModel(),
             )
