@@ -1,6 +1,5 @@
 package com.example.andoridnewsapp.data.repository
 
-import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -17,7 +16,7 @@ import com.example.andoridnewsapp.data.local.entry.ShoppingCache
 import com.example.andoridnewsapp.data.local.entry.Wishlist
 import com.example.andoridnewsapp.data.local.entry.UserPreference
 import com.example.andoridnewsapp.data.remote.NaverRetrofit
-import com.example.andoridnewsapp.data.remote.ShoppingPagingSource
+import com.example.andoridnewsapp.utils.ShoppingPagingSource
 import com.example.andoridnewsapp.data.remote.api.ShoppingApi
 import com.example.andoridnewsapp.utils.parseApiResponse
 import com.google.gson.Gson

@@ -1,21 +1,19 @@
-package com.example.andoridnewsapp.data.remote
+package com.example.andoridnewsapp.utils
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.example.andoridnewsapp.BuildConfig
 import com.example.andoridnewsapp.data.local.entry.Product
-import com.example.andoridnewsapp.data.local.entry.UserPreference
 import com.example.andoridnewsapp.data.remote.api.ShoppingApi
 import retrofit2.HttpException
 import java.io.IOException
 
 private const val NAVER_STARTING_PAGE_INDEX = 1
 
-class ReorderingPagingSource(
+class ShoppingPagingSource(
     private val shoppingApi: ShoppingApi,
     private val query: String,
-    private val sort: String,
-    private val preferences: List<UserPreference>
+    private val sort: String
 ) : PagingSource<Int, Product>() {
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Product> {
@@ -31,27 +29,14 @@ class ReorderingPagingSource(
                 sort = sort
             )
             val products = response.items.map { it.toEntity() }
-
-            val reorderedProducts = if (preferences.isEmpty()) {
-                products
-            } else {
-                val (preferred, other) = products.partition { product ->
-                    preferences.any { pref ->
-                        (pref.brand != null && pref.brand == product.brand)
-//                                || (pref.category1 != null && pref.category1 == product.category1 && pref.category2 != null && pref.category2 == product.category2)
-//                                || (pref.category3 != null && pref.category3 == product.category3)
-                    }
-                }
-                preferred + other
-            }
-
             val nextKey = if (products.isEmpty()) {
                 null
             } else {
+                // Naver API's start parameter is 1-based
                 start + display
             }
             LoadResult.Page(
-                data = reorderedProducts,
+                data = products,
                 prevKey = if (start == NAVER_STARTING_PAGE_INDEX) null else start - display,
                 nextKey = nextKey
             )

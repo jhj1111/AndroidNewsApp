@@ -12,7 +12,7 @@ import com.example.andoridnewsapp.data.local.entry.SearchHistory
 import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.data.local.entry.Wishlist
 import com.example.andoridnewsapp.data.remote.NaverRetrofit
-import com.example.andoridnewsapp.data.remote.ReorderingPagingSource
+import com.example.andoridnewsapp.utils.ReorderingPagingSource
 import com.example.andoridnewsapp.data.repository.ShoppingRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
