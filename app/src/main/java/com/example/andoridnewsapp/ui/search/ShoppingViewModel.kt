@@ -62,23 +62,20 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
         }
     }.cachedIn(viewModelScope)
 
-    fun searchArticles(query: String, userId: String?): Long? {
-        var newSearchId: Long? = null
+    suspend fun searchArticles(query: String, userId: String?): Long? {
         _searchQuery.value = query
         if (!userId.isNullOrBlank() && query.isNotBlank()) {
-            viewModelScope.launch {
-                val searchHistory = SearchHistory(
-                    userId = userId,
-                    searchKeyword = query,
-                    searchedAt = Date(),
-                    resultCount = 0, // Paging3 doesn't provide total count upfront
-                    searchFilters = null,
-                    categoryFilter = null
-                )
-                newSearchId = shoppingRepository.insertSearchHistory(searchHistory)
-            }
+            val searchHistory = SearchHistory(
+                userId = userId,
+                searchKeyword = query,
+                searchedAt = Date(),
+                resultCount = 0, // Paging3 doesn't provide total count upfront
+                searchFilters = null,
+                categoryFilter = null
+            )
+            return shoppingRepository.insertSearchHistory(searchHistory)
         }
-        return newSearchId
+        return null
     }
 
     fun recordSearchClick(searchId: Int, productId: Int) {
@@ -142,18 +139,18 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
     }
 
     @Transaction
-    fun insert(product: Product, currentUser: User) {
-        viewModelScope.launch {
-            val productId = productDao.insert(product)
-            val wishlist = Wishlist(
-                userId = currentUser.userId,
-                productId = productId.toInt(),
-                memo = null,
-                isActive = true,
-                priorityLevel = 3
-            )
-            wishlistDao.insert(wishlist)
-        }
+    suspend fun insert(product: Product, currentUser: User): Long {
+//        viewModelScope.launch {
+        val productId = productDao.insert(product)
+        val wishlist = Wishlist(
+            userId = currentUser.userId,
+            productId = productId.toInt(),
+            memo = null,
+            isActive = true,
+            priorityLevel = 3
+        )
+        wishlistDao.insert(wishlist)
+        return productId
     }
 
     fun delete(wishlist: Wishlist) {

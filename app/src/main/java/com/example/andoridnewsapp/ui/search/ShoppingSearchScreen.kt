@@ -1,6 +1,7 @@
 package com.example.andoridnewsapp.ui.search
 
 import android.content.Intent
+import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -45,6 +47,7 @@ import com.example.andoridnewsapp.TopBarNav
 import com.example.andoridnewsapp.data.local.entry.Product
 import com.example.andoridnewsapp.data.local.entry.User
 import com.example.andoridnewsapp.ui.User.UserViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,15 +57,19 @@ fun ShoppingSearchScreen(
     shoppingSearchViewModel: ShoppingViewModel,
     modifier: Modifier = Modifier,
     query: String,
-    onClick: (Product, User?) -> Unit,
+//    onClick: (Product, User?) -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
     val currentUser by userViewModel.currentUser.collectAsState()
     val sortOption by shoppingSearchViewModel.sortOption.collectAsState()
     val lazyPagingItems = shoppingSearchViewModel.shoppingPagingFlow.collectAsLazyPagingItems()
     val currentSearchId = remember { mutableStateOf<Long?>(null) } // searchId 상태 추가
 
-    LaunchedEffect(query) {
-        currentSearchId.value = shoppingSearchViewModel.searchArticles(query, userId = currentUser?.userId) // searchId 받기
+    LaunchedEffect(query, currentUser) {
+        if (currentUser != null) {
+            currentSearchId.value = shoppingSearchViewModel.searchArticles(query, userId = currentUser?.userId) // searchId 받기
+            Log.d("ShoppingSearchScreen", "LaunchedEffect searchId: ${currentSearchId.value}")
+        }
     }
 
     Scaffold(
@@ -104,12 +111,18 @@ fun ShoppingSearchScreen(
                                 article = item,
                                 currentUser = currentUser,
                                 onClick = { product, user ->
-                                    if (user != null) shoppingSearchViewModel.insert(product, user)
-                                    currentSearchId.value?.let { searchId -> // searchId가 있을 때만 기록
-                                        shoppingSearchViewModel.recordSearchClick(
-                                            searchId.toInt(),
-                                            product.productId
-                                        )
+                                    scope.launch {
+                                        val productId = if (user != null) shoppingSearchViewModel.insert(product, user) else null
+
+                                        Log.d("ShoppingSearchScreen", "onClick currentSearchId: ${currentSearchId.value}")
+                                        Log.d("ShoppingSearchScreen", "onClick product: ${product.productId}")
+                                        currentSearchId.value?.let { searchId -> // searchId가 있을 때만 기록
+                                            if (productId != null)
+                                            shoppingSearchViewModel.recordSearchClick(
+                                                searchId.toInt(),
+                                                productId.toInt()
+                                            )
+                                        }
                                     }
                                 }
                             )
@@ -127,7 +140,9 @@ fun ShoppingSearchScreen(
                             }
                             append is LoadState.Loading -> {
                                 item {
-                                    Box(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                                    Box(modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp)) {
                                         CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                                     }
                                 }
@@ -162,7 +177,9 @@ fun SortOptions(selectedSort: String, onSortSelected: (String) -> Unit) {
         "desc" to "가격높은순"
     )
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         sortOptions.forEach { (key, value) ->

@@ -28,4 +28,12 @@ interface SearchHistoryDao {
 
     @Query("DELETE FROM search_history WHERE user_id = :userId")
     suspend fun clearAll(userId: String)
+
+    @Query("""
+        SELECT DISTINCT search_keyword FROM search_history
+        WHERE search_keyword LIKE '%' || :query || '%' AND search_keyword != :query
+        ORDER BY searched_at DESC
+        LIMIT 5
+    """)
+    fun getRelatedKeywords(query: String): kotlinx.coroutines.flow.Flow<List<String>>
 }

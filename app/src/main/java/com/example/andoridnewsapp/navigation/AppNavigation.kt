@@ -57,9 +57,9 @@ fun AppNavigation(
                 userViewModel = userViewModel,
                 shoppingSearchViewModel = shoppingViewModel,
                 query = query,
-                onClick = { product, currentUser ->
-                    if (currentUser != null) shoppingViewModel.insert(product, currentUser)
-                }
+//                onClick = { product, currentUser ->
+//                    if (currentUser != null) shoppingViewModel.insert(product, currentUser)
+//                }
             )
         }
 
